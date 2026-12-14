@@ -1,0 +1,1041 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Prompt Engineering: From First Prompt to Reliable Results</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --soft: #f5f7fa;
+      --ink: #1f1f1f;
+      --line: #d8dfe9;
+      --blue: #0056d2;
+      --blue-dark: #003e99;
+      --on: #ffffff;
+      --ok: #0a7a45;
+      --ok-bg: #e6f6e6;
+      --no: #b3261e;
+      --no-bg: #fdeaea;
+      color-scheme: light;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #121721;
+        --soft: #1b2331;
+        --ink: #eff2f6;
+        --line: #2c3541;
+        --blue: #7fb0ff;
+        --blue-dark: #0b254a;
+        --on: #0d1623;
+        --ok: #6fd6a0;
+        --ok-bg: #173827;
+        --no: #ff9a92;
+        --no-bg: #451c1a;
+        color-scheme: dark;
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg: #121721;
+      --soft: #1b2331;
+      --ink: #eff2f6;
+      --line: #2c3541;
+      --blue: #7fb0ff;
+      --blue-dark: #0b254a;
+      --on: #0d1623;
+      --ok: #6fd6a0;
+      --ok-bg: #173827;
+      --no: #ff9a92;
+      --no-bg: #451c1a;
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--soft);
+      color: var(--ink);
+      font: 16px/1.6 "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      padding-bottom: env(safe-area-inset-bottom, 20px);
+    }
+    :focus-visible { outline: 3px solid #8ec0ff; outline-offset: 2px; }
+
+    /* Header */
+    header {
+      background: #0056d2;
+      color: #fff;
+      padding: calc(14px + env(safe-area-inset-top, 0px)) 18px 16px;
+    }
+    .hdr-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+    }
+    header b { color: #fff; font-size: 1.15rem; font-weight: 800; }
+    progress {
+      appearance: none;
+      display: block;
+      width: 100%;
+      height: 8px;
+      border: 0;
+      border-radius: 9px;
+      overflow: hidden;
+      margin: 8px 0 0;
+      background: rgba(255,255,255,0.25);
+      grid-column: 1 / -1;
+    }
+    progress::-webkit-progress-bar { background: rgba(255,255,255,0.25); }
+    progress::-webkit-progress-value { background: #8ec0ff; transition: width 0.25s ease; }
+    progress::-moz-progress-bar { background: #8ec0ff; }
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      font: inherit;
+      font-weight: 600;
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      min-height: 44px;
+      grid-column: 1 / -1;
+    }
+    @media (min-width: 900px) {
+      header { padding: 16px 32px; }
+      .hdr-inner {
+        grid-template-columns: auto 1fr 360px;
+        gap: 24px;
+      }
+      progress, select { grid-column: auto; margin: 0; }
+    }
+
+    /* Layout Shell — Zero stretching, zero blank gaps */
+    .shell {
+      max-width: 1120px;
+      margin: 16px auto 28px;
+      padding: 0 14px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    #rail {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 0;
+    }
+    #rail button {
+      white-space: nowrap;
+      border-radius: 30px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 8px 14px;
+      min-height: 40px;
+    }
+    #rail button.on {
+      background: var(--blue);
+      color: var(--on);
+      border-color: var(--blue);
+    }
+    @media (min-width: 900px) {
+      .shell {
+        grid-template-columns: 240px minmax(0, 1fr);
+        gap: 24px;
+        padding: 0 28px;
+        align-items: start;
+      }
+      #rail {
+        flex-direction: column;
+        overflow-x: visible;
+        position: sticky;
+        top: 16px;
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 12px;
+        box-shadow: 0 8px 24px rgba(17, 45, 85, 0.06);
+      }
+      #rail button {
+        width: 100%;
+        text-align: left;
+        border-radius: 12px;
+        border-color: transparent;
+        padding: 11px 14px;
+        font-size: 0.94rem;
+      }
+    }
+
+    /* Main Card — hugs content tightly */
+    main {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      box-shadow: 0 14px 36px rgba(17, 45, 85, 0.08);
+      padding: 20px;
+      overflow-wrap: break-word;
+      height: auto;
+      align-self: start;
+    }
+    @media (min-width: 900px) {
+      main { padding: 28px 34px; }
+    }
+    #v {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    #v > * { margin: 0; max-width: 100%; }
+    #v p { margin: 0; }
+    #v ul { margin: 0; padding-left: 20px; }
+    #v li + li { margin-top: 4px; }
+
+    /* Hero Banner */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: 16px;
+      padding: 18px 20px;
+      color: #fff;
+      background: #0056d2;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .hero:after {
+      content: "";
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      border: 28px solid rgba(255,255,255,0.12);
+      right: -50px;
+      top: -65px;
+      pointer-events: none;
+    }
+    @media (min-width: 900px) {
+      .hero { padding: 22px 26px; }
+      .hero h1 { font-size: 1.65rem; }
+    }
+    .logo {
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #fff, #d3e3fb);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.2);
+    }
+    .logo svg { width: 26px; height: 26px; }
+    .hero-meta { min-width: 0; position: relative; z-index: 1; }
+    .hero-meta span { font-size: 0.84rem; font-weight: 600; color: #d3e3fb; display: block; }
+    .hero-meta h1 { margin: 2px 0 0; font-size: 1.32rem; font-weight: 800; line-height: 1.25; }
+
+    /* Buttons */
+    button {
+      font: inherit;
+      padding: 10px 16px;
+      border: 1px solid var(--blue);
+      border-radius: 12px;
+      background: var(--bg);
+      color: var(--blue);
+      font-weight: 600;
+      min-height: 44px;
+      cursor: pointer;
+    }
+    button.p, button[aria-selected="true"] {
+      background: #0056d2;
+      color: #fff;
+      border: 0;
+      box-shadow: 0 4px 12px rgba(0, 86, 210, 0.25);
+    }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    #v textarea {
+      display: block;
+      width: 100%;
+      font: inherit;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--bg);
+      color: var(--ink);
+      resize: vertical;
+    }
+
+    /* Boxes & Callouts */
+    .box {
+      border: 1px solid var(--line);
+      border-left: 5px solid var(--blue);
+      border-radius: 14px;
+      padding: 14px 16px;
+      background: var(--soft);
+      white-space: pre-line;
+      height: auto;
+    }
+    .tip {
+      border: 1px solid #0056d2;
+      border-left: 5px solid #0056d2;
+      border-radius: 14px;
+      padding: 12px 16px;
+      background: var(--soft);
+    }
+
+    /* Accordions */
+    details {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 16px;
+      background: var(--bg);
+      box-shadow: 0 3px 10px rgba(17, 45, 85, 0.05);
+    }
+    details[open] { border-color: var(--blue); }
+    summary {
+      font-weight: 700;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      min-height: 36px;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary:after { content: "+"; color: var(--blue); font-size: 1.3rem; font-weight: 700; }
+    details[open] summary:after { content: "−"; }
+    details p { margin: 10px 0 0; }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tabs button { flex: 1 1 110px; }
+    @media (min-width: 900px) { .tabs button { flex: 0 1 180px; } }
+
+    /* Flow Steps */
+    .flow { display: grid; gap: 10px; counter-reset: step; }
+    @media (min-width: 900px) {
+      .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    }
+    .flow div {
+      counter-increment: step;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+      background: var(--soft);
+      font-weight: 600;
+    }
+    .flow div:before {
+      content: counter(step);
+      flex: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--blue);
+      color: var(--on);
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    /* Interactive Key-Takeaway Cards (replaces Play / Next slide / Narration) */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 760px) {
+      .cards-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    .concept-card {
+      background: linear-gradient(145deg, #00419e, #0056d2);
+      color: #fff;
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 8px 20px rgba(0, 65, 158, 0.18);
+    }
+    .concept-card .step-pill {
+      align-self: flex-start;
+      background: rgba(255,255,255,0.18);
+      color: #d3e3fb;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+    .concept-card b {
+      font-size: 1.05rem;
+      line-height: 1.35;
+      display: block;
+    }
+    .concept-card span {
+      font-size: 0.92rem;
+      color: #e6effd;
+      line-height: 1.45;
+    }
+
+    /* Quiz Options */
+    .quiz-opts { display: flex; flex-direction: column; gap: 10px; }
+    .opt {
+      display: block;
+      width: 100%;
+      text-align: left;
+      margin: 0;
+      padding: 14px 16px;
+      border: 2px solid var(--line);
+      color: var(--ink);
+      background: var(--bg);
+    }
+    .opt:hover { border-color: var(--blue); }
+    .opt.y { border-color: var(--ok); background: var(--ok-bg); }
+    .opt.n { border-color: var(--no); background: var(--no-bg); }
+    .fb-box { font-weight: 600; }
+
+    /* Visual Infographics */
+    .ig {
+      background: var(--bg);
+      color: #122c52;
+      border: 1px solid #d0dff3;
+      border-radius: 16px;
+      overflow: hidden;
+      line-height: 1.35;
+      box-shadow: 0 6px 20px rgba(17, 45, 85, 0.08);
+    }
+    .ig h2 {
+      background: linear-gradient(110deg, #0a3778, #1658b7);
+      color: #fff;
+      margin: 0;
+      padding: 11px 16px;
+      font-size: 1.05rem;
+    }
+    .ig .g {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      padding: 12px;
+      align-items: start;
+    }
+    .ig .g.two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (max-width: 560px) {
+      .ig .g, .ig .g.two-col { grid-template-columns: 1fr; }
+    }
+    .ig .c {
+      background: linear-gradient(#fff, #ebf3fe);
+      border: 1px solid #c8dcf8;
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+    .ig .c i {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      margin: 0 auto 6px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #11376e, #1162d6);
+      color: #fff;
+      font-style: normal;
+      font-size: 1.2rem;
+    }
+    .ig .c b { display: block; margin-bottom: 3px; }
+    .ig .good { background: #e6f6e6; border-color: #8fce93; text-align: left; }
+    .ig .bad { background: #fdeaea; border-color: #eda5a5; text-align: left; }
+
+    /* Footer Nav */
+    nav { display: flex; gap: 12px; margin: 18px 0 0; }
+    nav button { flex: 1; }
+    @media (min-width: 900px) {
+      nav { justify-content: flex-end; }
+      nav button { flex: 0 0 160px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="hdr-inner">
+      <b>Prompt Engineering</b>
+      <progress id="pr" max="30" value="1"></progress>
+      <select id="sel" aria-label="Course menu"></select>
+    </div>
+  </header>
+
+  <div class="shell">
+    <div id="rail" aria-label="Course modules"></div>
+    <main>
+      <div id="v"></div>
+      <nav>
+        <button id="bk">Previous</button>
+        <button class="p" id="nx">Next</button>
+      </nav>
+    </main>
+  </div>
+
+  <script>
+    const panel = (t, a, cls = '') => `<div class="ig"><h2>${t}</h2><div class="g ${cls}">${a.map(([n, b, s]) => `<div class="c"><i>${n}</i><b>${b}</b>${s}</div>`).join('')}</div></div>`;
+
+    const PANELS = {
+      0: panel('Why is it important?', [
+        ['✔︎', 'Accuracy', 'Helpful answers'],
+        ['⏱', 'Speed', 'Less rework'],
+        ['✎', 'Control', 'Tone and format']
+      ]) + panel('Key elements of a good prompt', [
+        ['⚑︎', 'Clear goal', 'What success is'],
+        ['☰', 'Context', 'Background'],
+        ['☑', 'Instructions', 'What to do'],
+        ['⚖', 'Constraints', 'Limits'],
+        ['☺', 'Audience', 'For whom'],
+        ['★', 'Output', 'Desired format']
+      ]),
+      1: panel('How it works', [
+        ['➤', '1. Prompt', 'Your instruction'],
+        ['⚙', '2. AI model', 'Processes it using training'],
+        ['✦', '3. Output', 'Response or content']
+      ]) + panel('Types of prompts', [
+        ['?', 'Informative', 'Explain a topic'],
+        ['✦', 'Creative', 'Make new ideas'],
+        ['⌕', 'Analytical', 'Compare and judge'],
+        ['❝', 'Conversational', 'Discuss and coach'],
+        ['☑', 'Instructional', 'Give steps'],
+        ['↻', 'Transformative', 'Rewrite or translate']
+      ]),
+      4: `<div class="ig"><h2>Spot the difference</h2><div class="g two-col"><div class="c good"><b>✔ Good prompt</b>“You are a science teacher. Explain photosynthesis to a 12-year-old in 4 short bullets, using one analogy, under 80 words.”</div><div class="c bad"><b>✘ Weak prompt</b>“Explain photosynthesis.”<br>No audience, format or limit.</div></div></div>`,
+      29: panel('Key takeaway: clear + specific + iterative', [
+        ['1', 'Be clear', 'State the goal'],
+        ['2', 'Be specific', 'Add context'],
+        ['3', 'Iterate', 'Test and refine']
+      ])
+    };
+
+    const ICONS = {
+      cap: 'M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5M22 9v6',
+      play: 'M12 3a9 9 0 100 18 9 9 0 000-18zM10 8l6 4-6 4z',
+      book: 'M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zv14',
+      layers: 'M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5',
+      swap: 'M4 8h15l-4-4M20 16H5l4 4',
+      check: 'M12 3a9 9 0 100 18 9 9 0 000-18zM8 12l3 3 5-6',
+      cycle: 'M20 11a8 8 0 00-14-5L4 8m0-4v4h4M4 13a8 8 0 0014 5l2-2m0 4v-4h-4',
+      sliders: 'M4 7h10m4 0h2M4 17h2m4 0h10M16 4v6M8 14v6',
+      shield: 'M12 3l8 3v6c-1 5-4 7-8 9-4-2-7-4-8-9V6zM9 12l2 2 4-4',
+      pen: 'M4 20l4-1L20 7l-3-3L5 16zM14 7l3 3',
+      list: 'M9 5h11M9 12h11M9 19h11M3 5l1 1 2-2M3 12l1 1 2-2M3 19l1 1 2-2',
+      award: 'M12 3a6 6 0 100 12 6 6 0 000-12zM8 14l-2 7 6-3 6 3-2-7'
+    };
+
+    const MODULES = [
+      { name: 'Foundations', start: 0, obj: ['Identify the parts of a prompt', 'Rewrite a vague request'] },
+      { name: 'Techniques', start: 6, obj: ['Choose zero, one or few-shot prompting', 'Control output format'] },
+      { name: 'Reliability', start: 13, obj: ['Diagnose common failures', 'Reduce prompt injection risk'] },
+      { name: 'Application', start: 19, obj: ['Protect data', 'Apply prompting to your job'] },
+      { name: 'Job aids', start: 24, obj: ['Use job aids on real tasks', 'Select the right method'] }
+    ];
+
+    const COURSE = [
+      {
+        title: 'Start Here: Master the Art of Prompting', icon: 'cap', kind: 'read',
+        html: '<p>Learn to write, test and improve prompts, from the first request to a reusable template.</p><p>You will be able to:</p><ul><li>Explain how prompts shape output.</li><li>Choose a suitable technique.</li><li>Test responses against clear criteria.</li><li>Use AI safely.</li></ul>',
+        tip: 'Pick one weekly task to improve as you learn.'
+      },
+      {
+        title: 'Prompts Decoded', icon: 'play', kind: 'cards',
+        cards: [
+          'A prompt is the input you give an AI model.|It can be a question, an instruction, data or an image.',
+          'The model predicts a response from the input and its training.|It does not read your mind.',
+          'Prompt engineering is designing, testing and refining inputs.|The aim is useful, repeatable output.'
+        ],
+        example: ['Plan a team lunch.', 'Suggest three lunch options for 12 people, two of them vegetarian, under 30 minutes to arrange.', 'Numbers and limits turn a guess into a usable plan.'],
+        tip: 'Ask a tool the same question vaguely, then specifically, and compare.'
+      },
+      {
+        title: 'The Language of AI', icon: 'book', kind: 'acc',
+        items: [
+          ['Model', 'A trained system that generates output.'],
+          ['Large language model (LLM)', 'A model trained on large amounts of text to process and generate language.'],
+          ['Token', 'A small unit of text the model reads and writes.'],
+          ['Context window', 'The amount of information the model can consider at one time.'],
+          ['Completion or response', 'The output the model returns.'],
+          ['System prompt', 'Standing instructions that set behavior for a whole conversation.'],
+          ['User prompt', 'The request made in a particular turn.'],
+          ['Hallucination', 'Confident output that is false or unsupported.']
+        ],
+        example: ['Read all our files and answer.', 'Using only the two policy pages below, answer the question.', 'Supplying less, relevant material helps it fit the context window and stay on topic.'],
+        tip: 'Explain “context window” to a colleague in one sentence.'
+      },
+      {
+        title: 'Blueprint of a Powerful Prompt', icon: 'layers', kind: 'flow',
+        steps: [
+          'Role: who the model should act as',
+          'Task: what to do',
+          'Context: audience, background and purpose',
+          'Input: the material to work on',
+          'Constraints: length, tone and limits',
+          'Format: how the answer should look'
+        ],
+        example: ['Make an FAQ.', 'You are an HR coach. Write five FAQs for new hires from the notes below, in plain English, as question and answer pairs.', 'Role, task, audience, input, limit and format are all present.'],
+        tip: 'Mark which of the six parts your last prompt was missing.'
+      },
+      {
+        title: 'From Vague to Precise', icon: 'swap', kind: 'tab',
+        tabs: [
+          ['Weak', 'Write about security.'],
+          ['Strong', 'Write a 150-word email to new employees about spotting phishing. Use a friendly tone. Give three warning signs as bullets and end with how to report.'],
+          ['Why it works', 'It names the audience, task, length, tone, content, format and next action.']
+        ],
+        example: ['Email the team about the change.', 'Write a 100-word email telling support staff the ticket form changes Monday. Explain one action they must take.', 'The reader knows what changed and what to do.'],
+        tip: 'Rewrite one real request by adding audience and length.'
+      },
+      {
+        title: 'Knowledge Check: Know Your Audience', icon: 'check', kind: 'quiz',
+        q: 'A sales manager asks AI to “explain our new pricing”. The reply is pitched at finance experts. Which revision fixes the cause?',
+        options: [
+          'Explain the pricing to new sales hires who must answer customer questions.',
+          'Explain the pricing in a shorter reply that uses five clear bullet points.',
+          'Explain the pricing in a warmer tone that sounds friendly and confident.'
+        ],
+        answer: 0,
+        feedback: [
+          'Correct. The problem was audience. Naming the readers and their job changes depth and wording.',
+          'Not quite. Length changes, but the reply can still assume expert readers.',
+          'Not quite. Tone changes, but the difficulty level can stay the same.'
+        ],
+        tip: 'Before sending, ask: who will read this?'
+      },
+      {
+        title: 'Think Like a Brief Writer', icon: 'play', kind: 'cards',
+        cards: [
+          'Treat a prompt like a brief to a capable new colleague.|Say what you need and why.',
+          'Be specific and positive.|State what to do, not only what to avoid.',
+          'Iterate.|Read the output, find the gap, change the prompt and test again.'
+        ],
+        tip: 'Add the reason behind your next request.'
+      },
+      {
+        title: 'Teaching by Example', icon: 'layers', kind: 'tab',
+        tabs: [
+          ['Zero shot', 'No example.\nClassify this review as positive or negative: “Setup took two minutes.”'],
+          ['One shot', 'One example.\n“Too slow” → negative\n“Setup took two minutes” →'],
+          ['Few shot', 'Several varied examples.\n“Too slow” → negative\n“Love the layout” → positive\n“It arrived Tuesday” → neutral\n“Setup took two minutes” →']
+        ],
+        example: ['Label this comment.', '“App crashes” → Bug. “Charged twice” → Billing. “Cannot log in” →', 'Varied examples set both the labels and the format.'],
+        tip: 'Save three good examples of your own work for reuse.'
+      },
+      {
+        title: 'The Prompting Toolkit', icon: 'sliders', kind: 'acc',
+        items: [
+          ['Role prompting', 'Give a relevant perspective: “Act as an onboarding coach.” Add context too, since a role alone is not enough.'],
+          ['Step-by-step reasoning', 'For multi-step problems, ask the model to work through the steps, then verify the result.'],
+          ['Prompt chaining', 'Split a big job into linked prompts: outline, draft, review.'],
+          ['Delimiters', 'Separate instructions from material using tags or triple quotes.'],
+          ['Grounding', 'Supply trusted sources and ask the model to answer only from them.'],
+          ['Ask before answering', 'Invite the model to request missing information.']
+        ],
+        example: ['Write the whole handbook.', 'First outline the handbook. Wait for my approval before drafting section one.', 'Chaining adds a checkpoint before effort is spent.'],
+        tip: 'Try delimiters around pasted material today.'
+      },
+      {
+        title: 'Refine Until It Works', icon: 'cycle', kind: 'flow',
+        steps: [
+          'Define success',
+          'Draft the prompt',
+          'Run it on varied inputs',
+          'Compare output with criteria',
+          'Change one thing',
+          'Save the version that passes'
+        ],
+        example: ['Try again, but better.', 'The second step is unclear. Rewrite only that step as three actions.', 'Specific feedback changes one thing you can test.'],
+        tip: 'Change one thing at a time so you know what helped.'
+      },
+      {
+        title: 'Shape the Perfect Output', icon: 'pen', kind: 'read',
+        html: '<p>Describe the shape you want.</p><div class="box">Summarize the notes in a table with columns Decision, Owner and Due date. Write “Not stated” for missing details.</div><p>Set length, reading level, tone and what to do when information is absent.</p>',
+        example: ['Give me the information.', 'Return a table: Task, Owner, Due date. Use “Not stated” for gaps.', 'The structure is visible and gaps stay honest.'],
+        tip: 'Show the model one sample row of the table you want.'
+      },
+      {
+        title: 'Challenge: The Invented Deadline', icon: 'check', kind: 'quiz',
+        q: 'Meeting notes say “Ravi to send the report soon.” The team needs a deadline column. Which instruction is safest?',
+        options: [
+          'Write “Not stated” and list the item for the owner to confirm.',
+          'Write the most likely date and mark the item as an estimate.',
+          'Write the next meeting date and treat the item as agreed.'
+        ],
+        answer: 0,
+        feedback: [
+          'Correct. It exposes the gap and gives someone a way to close it.',
+          'Not quite. An estimate can be copied onward as if it were agreed.',
+          'Not quite. Nobody agreed to that date, so this invents a commitment.'
+        ],
+        tip: 'Decide what “missing” should look like before you run it.'
+      },
+      {
+        title: 'Knowledge Check: Consistent Results', icon: 'check', kind: 'quiz',
+        q: 'AI must sort tickets into Billing, Access or Bug. It keeps confusing Billing with Access. What should you try first?',
+        options: [
+          'Add examples of borderline tickets with the correct label for each.',
+          'Add examples of obvious tickets with the correct label for each.',
+          'Add examples of borderline tickets without any label for each.'
+        ],
+        answer: 0,
+        feedback: [
+          'Correct. Borderline examples show where one category ends and the next begins.',
+          'Not quite. Obvious cases do not teach the boundary that is failing.',
+          'Not quite. Without labels the model cannot see which choice is right.'
+        ],
+        tip: 'Mix easy and borderline examples.'
+      },
+      {
+        title: 'Setting the Ground Rules', icon: 'sliders', kind: 'read',
+        html: '<p>A system prompt sets role, scope, tone and boundaries for every turn.</p><div class="box">You support employees with IT questions. Answer from the supplied help articles. If they do not cover the issue, say so and offer the help desk.</div><p>Some tools expose <b>temperature</b>: lower values give more consistent output, higher values more variety. Low temperature does not guarantee accuracy. Availability differs by model.</p>',
+        tip: 'Write a two-line system prompt for your team’s most common request.'
+      },
+      {
+        title: 'Diagnose and Fix', icon: 'cycle', kind: 'acc',
+        items: [
+          ['Vague answer', 'Add audience, purpose and an example of quality.'],
+          ['Too long', 'State a length and what to prioritize.'],
+          ['Invented facts', 'Provide sources, permit “I don’t know”, then verify.'],
+          ['Ignored instruction', 'Remove conflicts and place key instructions clearly.'],
+          ['Inconsistent format', 'Show the exact structure or a sample row.']
+        ],
+        example: ['Answer IT questions.', 'Answer from the help articles. If unsure, say so and give the help desk route.', 'Standing rules cover the unknown case.'],
+        tip: 'Keep a short log of failures and fixes.'
+      },
+      {
+        title: 'Defending Against Prompt Injection', icon: 'shield', kind: 'cards',
+        cards: [
+          'Prompt injection is text that tries to override your instructions.|It may hide in a web page, email or document.',
+          'Treat outside content as data, not commands.|Delimit it and say how to use it.',
+          'Delimiters are not a full defense.|Limit permissions and require human approval for risky actions.'
+        ],
+        example: ['Tell me about our refund rule.', 'Quote the relevant line from the policy below, then explain it. If absent, say so.', 'A quoted line makes checking easy.'],
+        tip: 'Treat every pasted page as untrusted.'
+      },
+      {
+        title: 'The Quality Scorecard', icon: 'list', kind: 'flow',
+        steps: [
+          'Accuracy: are the facts supported?',
+          'Relevance: does it answer the task?',
+          'Completeness: is anything missing?',
+          'Format: does it match the request?',
+          'Safety: is it fair, private and appropriate?'
+        ],
+        tip: 'Check one claim at its source.'
+      },
+      {
+        title: 'Challenge: The Risky Email', icon: 'shield', kind: 'quiz',
+        q: 'A shared web page tells the AI to email your contact list. The AI tool can send email. Which control gives the strongest protection?',
+        options: [
+          'Require a person to approve each message before the tool sends it.',
+          'Ask the model to ignore any instruction found inside a web page.',
+          'Wrap the web page in delimiters and label it as untrusted text.'
+        ],
+        answer: 0,
+        feedback: [
+          'Correct. Approval is enforced outside the model, so a fooled model cannot act alone.',
+          'Not quite. Helpful, but the model can still be tricked.',
+          'Not quite. Helpful, but delimiters do not guarantee obedience.'
+        ],
+        tip: 'List which AI actions need human approval where you work.'
+      },
+      {
+        title: 'Knowledge Check: Test for Reliability', icon: 'check', kind: 'quiz',
+        q: 'A prompt worked well on one long, complete report. Before the team reuses it, what should you do?',
+        options: [
+          'Test short, messy and incomplete reports against written criteria.',
+          'Test the same complete report again until the results look alike.',
+          'Test a longer and complete report to confirm the results hold up.'
+        ],
+        answer: 0,
+        feedback: [
+          'Correct. Reuse brings varied inputs, so test the hard ones.',
+          'Not quite. This checks consistency on one case only.',
+          'Not quite. Length is one variation; missing and messy data remain untested.'
+        ],
+        tip: 'Keep a test set of five varied inputs.'
+      },
+      {
+        title: 'Prompts That Work at Work', icon: 'layers', kind: 'tab',
+        tabs: [
+          ['Trainer', 'Create four scenario questions on [topic] for [audience]. Give three parallel options, the answer and feedback.'],
+          ['Manager', 'Turn these notes into decisions, owners and risks. Do not invent details: [notes]'],
+          ['Developer', 'Review this [language] function for bugs. Explain each issue and propose a test: [code]'],
+          ['Support', 'Draft a calm reply to this customer using only this policy: [policy] [message]']
+        ],
+        tip: 'Turn your best prompt into a template with [blanks].'
+      },
+      {
+        title: 'Use AI Responsibly', icon: 'shield', kind: 'acc',
+        items: [
+          ['Privacy', 'Share only approved data. Remove personal or confidential details.'],
+          ['Bias', 'Check for stereotypes and unequal treatment.'],
+          ['Verification', 'Confirm facts, figures, quotes and citations at the source.'],
+          ['Accountability', 'A person owns the final decision.'],
+          ['Disclosure', 'Follow your organization’s policy on saying AI was used.']
+        ],
+        example: ['Fix my code.', 'This function should total a cart but ignores discounts. Explain the cause, fix it and give two tests.', 'Expected behavior lets the answer be checked.'],
+        tip: 'Find your organization’s AI policy and note the approved tools.'
+      },
+      {
+        title: 'Challenge: Protect Customer Data', icon: 'shield', kind: 'quiz',
+        q: 'Complaints contain names and phone numbers. You need the top themes. What should you do first?',
+        options: [
+          'Remove identifiers, then use a tool your organization has approved.',
+          'Keep identifiers, then use a tool your organization has approved.',
+          'Remove identifiers, then use a tool you have personally signed up for.'
+        ],
+        answer: 0,
+        feedback: [
+          'Correct. It minimizes data and keeps it in an approved place.',
+          'Not quite. Themes do not need identities, so sharing them adds risk.',
+          'Not quite. An unapproved tool may store data outside your controls.'
+        ],
+        tip: 'Replace names with roles before sharing.'
+      },
+      {
+        title: 'Transform a Weak Request', icon: 'play', kind: 'cards',
+        cards: [
+          'Start: “Make a training plan.”|The result will be generic.',
+          'Add context: “For 12 new support agents, two weeks, two hours a day.”|Scoped to the exact group and schedule.',
+          'Add output and checks: “Give a day-by-day table with objective, activity and assessment.”|Structured and measurable.'
+        ],
+        tip: 'Compare the first and final outputs side by side.'
+      },
+      {
+        title: 'Your Turn to Build', icon: 'pen', kind: 'practice',
+        tip: 'Ask a colleague to use your prompt without explanation.'
+      },
+      {
+        title: 'Toolkit: The Prompt Builder', icon: 'list', kind: 'read',
+        html: '<div class="box">Act as [role].\nTask: [verb and deliverable].\nAudience and purpose: [context].\nUse only: [material].\nConstraints: [length, tone, limits].\nFormat: [structure].\nIf information is missing: [action].</div>',
+        tip: 'Copy this template into your notes.'
+      },
+      {
+        title: 'Toolkit: The Output Review', icon: 'list', kind: 'read',
+        html: '<div class="box">☐ Facts checked\n☐ Task fully answered\n☐ Nothing invented\n☐ Format correct\n☐ No sensitive data\n☐ Bias reviewed\n☐ Human approval where needed</div>',
+        tip: 'Use this list before you forward any output.'
+      },
+      {
+        title: 'Toolkit: The Quick Fix Guide', icon: 'sliders', kind: 'read',
+        html: '<div class="box">Too generic → add context\nWrong style → add an example\nToo complex → split into steps\nUnsupported → add sources\nUnstable → test more inputs and tighten format</div>',
+        tip: 'Start with the symptom you see most often.'
+      },
+      {
+        title: 'Final Challenge: Choose the Method', icon: 'check', kind: 'quiz',
+        q: 'You need a board summary from 40 pages of research, and every figure must be traceable. Which approach fits best?',
+        options: [
+          'Extract figures with page references, verify them, then draft the summary.',
+          'Draft the summary, request page references, then accept the listed figures.',
+          'Extract figures without references, draft the summary, then proofread it.'
+        ],
+        answer: 0,
+        feedback: [
+          'Correct. Verification happens before the figures shape the story.',
+          'Not quite. Generated references can be wrong and must be checked.',
+          'Not quite. Proofreading cannot trace a figure to its source.'
+        ],
+        tip: 'Review each link in the chain before the next.'
+      },
+      {
+        title: 'Final Challenge: Ground the Answer', icon: 'check', kind: 'quiz',
+        q: 'A leave-policy answer sounds right but cites an old rule. Which change addresses the cause?',
+        options: [
+          'Supply the current policy and require answers drawn only from it.',
+          'Request a confident answer and require a statement of certainty.',
+          'Request a detailed answer and require an example for each rule.'
+        ],
+        answer: 0,
+        feedback: [
+          'Correct. Current source material fixes outdated knowledge. Still verify the result.',
+          'Not quite. Confidence says nothing about whether the rule is current.',
+          'Not quite. More detail can spread the same outdated rule.'
+        ],
+        tip: 'Name the source and its date in the prompt.'
+      },
+      {
+        title: 'Achievement Unlocked', icon: 'award', kind: 'complete',
+        tip: 'Use your new prompt this week and review the result.'
+      }
+    ];
+
+    let currentIdx = 0;
+    const got = {};
+    const $ = id => document.getElementById(id);
+    const v = $('v');
+    const sel = $('sel');
+
+    sel.innerHTML = COURSE.map((item, idx) => `<option value="${idx}">${item.title}</option>`).join('');
+
+    function render(idx) {
+      currentIdx = Math.max(0, Math.min(COURSE.length - 1, idx));
+      const item = COURSE[currentIdx];
+      const modIdx = MODULES.filter(m => m.start <= currentIdx).length - 1;
+      const mod = MODULES[modIdx];
+
+      sel.value = currentIdx;
+      $('pr').value = currentIdx + 1;
+      $('bk').disabled = currentIdx === 0;
+      $('nx').disabled = currentIdx === COURSE.length - 1;
+
+      $('rail').innerHTML = MODULES.map((m, k) =>
+        `<button class="${k === modIdx ? 'on' : ''}" data-m="${m.start}">${k < modIdx ? '✓ ' : ''}${m.name}</button>`
+      ).join('');
+      $('rail').querySelectorAll('button').forEach(b => {
+        b.onclick = () => render(+b.dataset.m);
+      });
+
+      let html = `
+        <div class="hero">
+          <i class="logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#114795" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="${ICONS[item.icon]}"/>
+            </svg>
+          </i>
+          <div class="hero-meta">
+            <span>${mod.name}</span>
+            <h1>${item.title}</h1>
+          </div>
+        </div>
+      `;
+
+      if (mod.start === currentIdx) {
+        html += `<div class="box"><b>By the end of this module, you can:</b>\n${mod.obj.map(o => '• ' + o).join('\n')}</div>`;
+      }
+
+      if (PANELS[currentIdx] && currentIdx !== 29) {
+        html += PANELS[currentIdx];
+      }
+
+      if (item.kind === 'read') {
+        html += item.html;
+      } else if (item.kind === 'acc') {
+        html += item.items.map(([sum, body]) =>
+          `<details><summary>${sum}</summary><p>${body}</p></details>`
+        ).join('');
+      } else if (item.kind === 'flow') {
+        html += `<div class="flow">${item.steps.map(s => `<div>${s}</div>`).join('')}</div>`;
+      } else if (item.kind === 'tab') {
+        html += `
+          <div class="tabs" role="tablist">
+            ${item.tabs.map(([label], tIdx) => `<button role="tab" data-t="${tIdx}">${label}</button>`).join('')}
+          </div>
+          <div class="box" id="tb"></div>
+        `;
+      } else if (item.kind === 'cards') {
+        html += `<div class="cards-grid">` + item.cards.map((entry, cIdx) => {
+          const [headline, sub = ''] = entry.split('|');
+          return `
+            <div class="concept-card">
+              <span class="step-pill">Part ${cIdx + 1} of ${item.cards.length}</span>
+              <b>${headline}</b>
+              <span>${sub}</span>
+            </div>
+          `;
+        }).join('') + `</div>`;
+      } else if (item.kind === 'quiz') {
+        const order = [0, 1, 2];
+        order.push(...order.splice(0, currentIdx % 3));
+        html += `<p>${item.q}</p><div class="quiz-opts">`;
+        html += order.map(optIdx => `<button class="opt" data-o="${optIdx}">${item.options[optIdx]}</button>`).join('');
+        html += `</div><p id="fb" class="fb-box" aria-live="polite"></p>`;
+      } else if (item.kind === 'practice') {
+        const checks = [
+          'Names a role or perspective',
+          'States a clear task',
+          'Gives audience and context',
+          'Identifies the input',
+          'Sets limits',
+          'Defines the format'
+        ];
+        html += `
+          <p>Write a prompt for a task you do weekly. Include all six parts, run it on three inputs, and note one change that improved it.</p>
+          <textarea rows="5" aria-label="Your prompt"></textarea>
+          <div id="ck" style="display:flex;flex-direction:column;gap:8px;">
+            <b>Score your prompt</b>
+            ${checks.map(s => `<label class="box" style="display:block;cursor:pointer;"><input type="checkbox"> ${s}</label>`).join('')}
+            <p id="rs" aria-live="polite">0 of 6</p>
+          </div>
+        `;
+      } else if (item.kind === 'complete') {
+        const qList = Object.values(got);
+        const totalQ = COURSE.filter(c => c.kind === 'quiz').length;
+        html += `
+          ${PANELS[29]}
+          <p>Define success, give context, test with varied inputs and verify before use.</p>
+          <p><b>First-try score: ${qList.filter(Boolean).length} of ${totalQ} questions.</b></p>
+        `;
+      }
+
+      if (item.example) {
+        html += `
+          <details>
+            <summary>Worked example</summary>
+            <p><b>Before:</b> ${item.example[0]}</p>
+            <p><b>After:</b> ${item.example[1]}</p>
+            <p><b>Why it works:</b> ${item.example[2]}</p>
+          </details>
+        `;
+      }
+
+      if (item.tip) {
+        html += `<div class="tip"><b>Apply it</b><br>${item.tip}</div>`;
+      }
+
+      v.innerHTML = html;
+
+      if (item.kind === 'tab') {
+        const show = tIdx => {
+          $('tb').textContent = item.tabs[tIdx][1];
+          v.querySelectorAll('[data-t]').forEach((b, k) => b.setAttribute('aria-selected', k === tIdx));
+        };
+        v.querySelectorAll('[data-t]').forEach(b => {
+          b.onclick = () => show(+b.dataset.t);
+        });
+        show(0);
+      }
+
+      if (item.kind === 'quiz') {
+        v.querySelectorAll('.opt').forEach(b => {
+          b.onclick = () => {
+            const chosen = +b.dataset.o;
+            const ok = chosen === item.answer;
+            if (!(currentIdx in got)) got[currentIdx] = ok;
+            v.querySelectorAll('.opt').forEach(o => o.classList.remove('y', 'n'));
+            b.classList.add(ok ? 'y' : 'n');
+            $('fb').style.color = ok ? 'var(--ok)' : 'var(--no)';
+            $('fb').textContent = item.feedback[chosen];
+          };
+        });
+      }
+
+      if (item.kind === 'practice') {
+        $('ck').onchange = () => {
+          const s = v.querySelectorAll('#ck input:checked').length;
+          $('rs').textContent = s + ' of 6. ' + (s === 6 ? 'Now test it on three different inputs.' : 'Add the unchecked parts and try again.');
+        };
+      }
+
+      window.scrollTo(0, 0);
+    }
+
+    sel.onchange = e => render(+e.target.value);
+    $('bk').onclick = () => render(currentIdx - 1);
+    $('nx').onclick = () => render(currentIdx + 1);
+    render(0);
+  </script>
+</body>
+</html>
