@@ -1,0 +1,976 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Email Phishing Defense — 20-Question Interactive Assessment</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0056D2;
+      --primary-hover: #00419E;
+      --primary-soft: #EBF3FE;
+      --primary-border: #C2D7FA;
+      --ink: #1A2230;
+      --muted: #536073;
+      --bg: #F3F6FA;
+      --card: #FFFFFF;
+      --line: #DCE3ED;
+      --teal: #0F766E;
+      --teal-soft: #ECFDF5;
+      --teal-border: #A7F3D0;
+      --crimson: #B91C1C;
+      --crimson-soft: #FEF2F2;
+      --crimson-border: #FECACA;
+      --amber: #B45309;
+      --amber-soft: #FFFBEB;
+      --slate-dark: #0F172A;
+      color-scheme: light;
+    }
+
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.6 "Source Sans 3", system-ui, -apple-system, sans-serif;
+      padding-bottom: env(safe-area-inset-bottom, 36px);
+    }
+
+    /* Top Course Player Header */
+    .topbar {
+      background: var(--slate-dark);
+      color: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.16);
+    }
+    .topbar-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 13px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #0056D2, #2563EB);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+    .brand-title {
+      font-weight: 800;
+      font-size: 1.06rem;
+      line-height: 1.2;
+      color: #fff;
+    }
+    .brand-sub {
+      font-size: 0.82rem;
+      color: #94A3B8;
+      font-weight: 600;
+    }
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .hud-pill {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 5px 13px;
+      border-radius: 20px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #E2E8F0;
+    }
+    .prog-wrap {
+      width: 150px;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .prog-fill {
+      height: 100%;
+      width: 5%;
+      background: #38BDF8;
+      border-radius: 99px;
+      transition: width 0.25s ease;
+    }
+
+    /* Main Workspace */
+    .wrap {
+      max-width: 1140px;
+      margin: 24px auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .wrap { grid-template-columns: 1fr; }
+    }
+
+    /* Left Question Palette */
+    .palette-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+    }
+    .palette-head {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #EEF2F7;
+    }
+    .q-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+    .q-dot {
+      font: inherit;
+      height: 36px;
+      border-radius: 8px;
+      border: 1.5px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .q-dot:hover {
+      border-color: var(--primary);
+    }
+    .q-dot.current {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(0, 86, 210, 0.25);
+    }
+    .q-dot.ans-correct {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #fff;
+    }
+    .q-dot.ans-wrong {
+      background: var(--crimson);
+      border-color: var(--crimson);
+      color: #fff;
+    }
+
+    .legend-mini {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding-top: 12px;
+      border-top: 1px solid #EEF2F7;
+    }
+    .legend-mini span {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    /* Right Question Stage */
+    .quiz-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 530px;
+    }
+    .q-header {
+      background: #F8FAFC;
+      border-bottom: 1px solid var(--line);
+      padding: 16px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .topic-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 4px 12px;
+      border-radius: 20px;
+    }
+    .q-num-lbl {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .q-body {
+      padding: 28px 32px;
+      flex: 1;
+      animation: fadeIn 0.2s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (max-width: 640px) {
+      .q-body { padding: 20px 18px; }
+    }
+
+    .q-stem {
+      margin: 0 0 22px;
+      font-size: 1.28rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.38;
+    }
+
+    /* Parallel-Length Options List */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .opt-btn {
+      font: inherit;
+      width: 100%;
+      text-align: left;
+      background: var(--bg);
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: var(--ink);
+      font-size: 0.98rem;
+      font-weight: 600;
+      line-height: 1.4;
+      transition: all 0.15s ease;
+    }
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #F6FAFF;
+    }
+    .opt-btn:disabled {
+      cursor: default;
+    }
+    .opt-key {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: #fff;
+      border: 1.5px solid var(--line);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 0.88rem;
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+    .opt-btn.correct {
+      background: var(--teal-soft);
+      border-color: var(--teal);
+      color: var(--ink);
+    }
+    .opt-btn.correct .opt-key {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #fff;
+    }
+    .opt-btn.wrong {
+      background: var(--crimson-soft);
+      border-color: var(--crimson);
+      color: var(--ink);
+    }
+    .opt-btn.wrong .opt-key {
+      background: var(--crimson);
+      border-color: var(--crimson);
+      color: #fff;
+    }
+
+    /* Rationale / Explanation Box */
+    .rationale-box {
+      margin-top: 20px;
+      padding: 15px 18px;
+      border-radius: 12px;
+      font-size: 0.94rem;
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+    .rationale-box.show-ok {
+      display: block;
+      background: var(--teal-soft);
+      border: 1px solid var(--teal-border);
+      color: var(--ink);
+    }
+    .rationale-box.show-err {
+      display: block;
+      background: var(--crimson-soft);
+      border: 1px solid var(--crimson-border);
+      color: var(--ink);
+    }
+    .rationale-title {
+      font-weight: 800;
+      display: block;
+      margin-bottom: 3px;
+    }
+    .rationale-box.show-ok .rationale-title { color: var(--teal); }
+    .rationale-box.show-err .rationale-title { color: var(--crimson); }
+
+    /* Results Screen */
+    .result-view {
+      padding: 32px;
+      text-align: center;
+      display: none;
+    }
+    .score-ring {
+      width: 138px;
+      height: 138px;
+      border-radius: 50%;
+      margin: 0 auto 18px;
+      background: conic-gradient(var(--primary) 0% 80%, #DCE3ED 80% 100%);
+      display: grid;
+      place-items: center;
+    }
+    .score-hole {
+      width: 102px;
+      height: 102px;
+      border-radius: 50%;
+      background: #fff;
+      display: grid;
+      place-items: center;
+      line-height: 1.1;
+    }
+    .score-hole strong {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .score-hole small {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      max-width: 540px;
+      margin: 20px auto 24px;
+    }
+    @media (max-width: 540px) {
+      .result-grid { grid-template-columns: 1fr; }
+    }
+    .res-tile {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .res-tile span {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .res-tile strong {
+      display: block;
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    /* Footer Bar */
+    .q-footer {
+      background: #F8FAFC;
+      border-top: 1px solid var(--line);
+      padding: 14px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .btn {
+      font: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      padding: 9px 18px;
+      border-radius: 9px;
+      border: 1.5px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      cursor: pointer;
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn.primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      color: #fff;
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-lockup">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Email Phishing &amp; Social Engineering Assessment</div>
+          <div class="brand-sub">Information Security Certification &bull; 20 Scenario Questions</div>
+        </div>
+      </div>
+
+      <div class="hud-group">
+        <span class="hud-pill" id="scoreHud">Score: 0 / 20</span>
+        <div class="prog-wrap" title="Completion Progress">
+          <div class="prog-fill" id="progBar"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Left Question Navigator -->
+    <aside class="palette-card" aria-label="Question Navigator">
+      <div class="palette-head">Question Navigator (1–20)</div>
+      <div class="q-grid" id="qGrid"></div>
+      <div class="legend-mini">
+        <span><i class="swatch" style="background:var(--teal);"></i> Correct Answer</span>
+        <span><i class="swatch" style="background:var(--crimson);"></i> Incorrect Answer</span>
+        <span><i class="swatch" style="background:var(--bg); border:1px solid var(--line);"></i> Unanswered</span>
+      </div>
+    </aside>
+
+    <!-- Right Assessment Card -->
+    <section class="quiz-card" aria-live="polite">
+      <div class="q-header">
+        <span class="topic-tag" id="topicBadge">Sender &amp; Domain Spoofing</span>
+        <span class="q-num-lbl" id="qCounter">Question 1 of 20</span>
+      </div>
+
+      <!-- Active Question Container -->
+      <div class="q-body" id="questionStage">
+        <h1 class="q-stem" id="qStem"></h1>
+        <div class="options-list" id="optionsBox"></div>
+        <div class="rationale-box" id="rationaleBox">
+          <span class="rationale-title" id="rationaleTitle"></span>
+          <span id="rationaleText"></span>
+        </div>
+      </div>
+
+      <!-- Final Scorecard Container -->
+      <div class="result-view" id="resultStage">
+        <div class="score-ring" id="finalRing">
+          <div class="score-hole">
+            <div>
+              <strong id="finalPct">0%</strong>
+              <small>Final Score</small>
+            </div>
+          </div>
+        </div>
+        <h2 style="margin:0 0 6px; font-size:1.65rem;" id="finalHeading">Assessment Complete</h2>
+        <p style="margin:0; color:var(--muted); max-width:520px; margin-inline:auto;" id="finalSub"></p>
+
+        <div class="result-grid">
+          <div class="res-tile">
+            <span>Correct Answers</span>
+            <strong style="color:var(--teal);" id="resCorrect">0</strong>
+          </div>
+          <div class="res-tile">
+            <span>Incorrect Answers</span>
+            <strong style="color:var(--crimson);" id="resWrong">0</strong>
+          </div>
+          <div class="res-tile">
+            <span>Passing Benchmark</span>
+            <strong style="color:var(--primary);">80% (16/20)</strong>
+          </div>
+        </div>
+
+        <button class="btn primary" id="retakeBtn" type="button">Retake Assessment</button>
+      </div>
+
+      <!-- Bottom Navigation Footer -->
+      <div class="q-footer" id="footerBar">
+        <button class="btn" id="prevBtn" type="button" disabled>&larr; Previous</button>
+        <button class="btn primary" id="nextBtn" type="button">Next Question &rarr;</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // 20 Phishing Questions with carefully balanced, parallel-length options (~65-75 chars each)
+    const QUESTIONS = [
+      {
+        topic: "Domain & URL Inspection",
+        stem: "An email claims to come from your payroll provider and links to 'payro11-portal-login.com'. Which indicator exposes this message as a phishing attempt?",
+        options: [
+          "The destination domain uses lookalike characters instead of the official brand domain",
+          "The email subject line includes the current calendar month and payroll cycle date",
+          "The message footer lists the standard customer support hours for payroll inquiries",
+          "The sender signature displays the corporate logo in a standard PNG image format"
+        ],
+        correct: 0,
+        rationale: "Attackers frequently register typosquatted domains—such as replacing 'll' with '11'—to mimic legitimate login portals and harvest employee credentials."
+      },
+      {
+        topic: "Spear Phishing Tactics",
+        stem: "How does spear phishing differ from a mass-distributed generic phishing campaign sent to thousands of random addresses?",
+        options: [
+          "It targets specific individuals using tailored personal or organizational details",
+          "It relies exclusively on automated voice calls rather than electronic mail messages",
+          "It bypasses all corporate firewalls without requiring any user interaction at all",
+          "It only infects mobile devices that operate outside the primary office network"
+        ],
+        correct: 0,
+        rationale: "Spear phishing researches specific victims—referencing their job title, colleagues, or recent projects—to make the fraudulent request appear credible."
+      },
+      {
+        topic: "Business Email Compromise",
+        stem: "You receive an urgent email from the CEO asking you to purchase digital gift cards for a client event and reply with the redemption codes. What is the safest response?",
+        options: [
+          "Verify the request directly with the executive through a known phone number",
+          "Purchase the requested gift cards immediately using your corporate expense card",
+          "Reply to the email thread asking the sender to confirm their employee ID number",
+          "Forward the payment request to the accounts payable team for urgent processing"
+        ],
+        correct: 0,
+        rationale: "Executive impersonation (whaling/BEC) relies on urgency and authority. Always confirm unusual financial or gift-card requests via an independent channel."
+      },
+      {
+        topic: "Attachment Malware",
+        stem: "An unexpected invoice email arrives with a compressed '.zip' archive containing an '.exe' or '.js' file. Why should you avoid opening this attachment?",
+        options: [
+          "Executable scripts inside archives can install ransomware or credential stealers",
+          "Compressed archive files automatically corrupt local hard drive partition tables",
+          "Opening zipped invoices permanently disables your browser's SSL certificate store",
+          "Standard email clients block all outbound replies whenever a zip file is opened"
+        ],
+        correct: 0,
+        rationale: "Threat actors pack executable binaries or malicious JavaScript droppers inside ZIP files to bypass basic email attachment filters and deploy malware."
+      },
+      {
+        topic: "Email Authentication",
+        stem: "Which technical email authentication protocol allows a domain owner to publish a policy telling receiving servers how to handle messages that fail SPF and DKIM checks?",
+        options: [
+          "DMARC policy records published within the organization's authoritative DNS zone",
+          "DHCP lease reservations configured on the local office wireless access router",
+          "SNMP trap notifications monitored by the internal network operations center",
+          "SFTP key exchange handshakes established during automated file server backups"
+        ],
+        correct: 0,
+        rationale: "DMARC (Domain-based Message Authentication, Reporting, and Conformance) builds on SPF and DKIM to instruct mail servers to monitor, quarantine, or reject spoofed mail."
+      },
+      {
+        topic: "Credential Harvesting",
+        stem: "You click a shared document link and land on a login page asking you to re-enter your corporate password, though you are already signed in. What does this indicate?",
+        options: [
+          "The page is likely a credential harvesting clone designed to steal your password",
+          "Your browser cache expired automatically due to routine daytime server maintenance",
+          "The document owner enabled standard read-only viewing permissions for your team",
+          "Your network connection switched from wired Ethernet to an encrypted VPN tunnel"
+        ],
+        correct: 0,
+        rationale: "Fake cloud-storage login pages prompt already-authenticated users to re-enter their corporate credentials so attackers can capture the username and password."
+      },
+      {
+        topic: "Reply-To Header Spoofing",
+        stem: "An email displays your manager's name in the 'From' field, but hovering over it reveals an unrelated external address in the 'Reply-To' header. What is happening?",
+        options: [
+          "The sender is spoofing a trusted display name to redirect replies to an attacker",
+          "The corporate mail server is routing internal messages through a backup gateway",
+          "Your manager recently updated their primary email alias in the global directory",
+          "The email client is compressing long header strings to save local screen space"
+        ],
+        correct: 0,
+        rationale: "Display-name spoofing pairs a familiar colleague's name with an external address or manipulated Reply-To header so responses go straight to the threat actor."
+      },
+      {
+        topic: "Multi-Factor Authentication Fatigue",
+        stem: "Late at night, you receive repeated unexpected multi-factor authentication (MFA) push prompts on your phone even though you are not logging in. What should you do?",
+        options: [
+          "Deny the prompts immediately and reset your compromised account password right away",
+          "Approve one notification so the repeated authentication alerts stop disturbing you",
+          "Disable multi-factor authentication temporarily until the next business morning",
+          "Ignore the prompts and leave your current corporate password unchanged for a week"
+        ],
+        correct: 0,
+        rationale: "MFA push bombing occurs when an attacker already has your password and spams approval requests hoping you tap 'Approve' out of frustration or habit."
+      },
+      {
+        topic: "QR Code Phishing (Quishing)",
+        stem: "An email asks you to scan an embedded QR code with your smartphone to complete a mandatory security update. Why do attackers use QR codes in phishing?",
+        options: [
+          "Mobile cameras bypass desktop URL scanners and move users to unmanaged devices",
+          "QR codes encrypt malicious payloads so antivirus software cannot read local disks",
+          "Scanning barcodes automatically grants administrative privileges to external servers",
+          "Desktop email clients cannot display standard clickable hyperlinks in HTML emails"
+        ],
+        correct: 0,
+        rationale: "Quishing shifts the interaction from a protected corporate workstation to a personal mobile phone, evading link-rewriting and endpoint security controls."
+      },
+      {
+        topic: "Hyperlink Inspection",
+        stem: "Before clicking a hyperlink inside an email requesting account verification, what is the most reliable way to inspect its true destination?",
+        options: [
+          "Hover your cursor over the link to preview the full underlying web address",
+          "Check whether the anchor text is formatted in standard blue underlined font",
+          "Verify that the email body contains an official privacy policy disclaimer link",
+          "Confirm that the message arrived during normal Monday-to-Friday business hours"
+        ],
+        correct: 0,
+        rationale: "HTML anchor text can display any legitimate-looking URL while pointing to an attacker-controlled server; hovering reveals the actual destination."
+      },
+      {
+        topic: "Whaling Attacks",
+        stem: "Which description accurately defines a 'whaling' attack within an enterprise cybersecurity context?",
+        options: [
+          "A highly targeted phishing campaign aimed at senior executives or board members",
+          "An automated brute-force scan targeting unpatched public web servers overnight",
+          "A denial-of-service flood designed to overwhelm corporate customer support lines",
+          "A physical tailgating attempt to enter restricted data center server rooms"
+        ],
+        correct: 0,
+        rationale: "Whaling targets high-profile 'big fish' such as CEOs, CFOs, and legal counsel who hold authority over high-value wire transfers and sensitive data."
+      },
+      {
+        topic: "Psychological Triggers",
+        stem: "Phishing emails frequently claim your account will be permanently suspended within two hours unless you act immediately. Which psychological tactic is being exploited?",
+        options: [
+          "Artificial urgency designed to trigger panic and bypass careful critical thinking",
+          "Reciprocity designed to reward employees for completing annual compliance surveys",
+          "Social proof designed to show how many colleagues already updated their settings",
+          "Familiarity designed to build long-term rapport over several months of dialogue"
+        ],
+        correct: 0,
+        rationale: "Manufactured urgency pressures victims into clicking links or disclosing credentials quickly before noticing domain errors or consulting security teams."
+      },
+      {
+        topic: "HTTPS & Padlock Myth",
+        stem: "A suspicious login page linked from an email displays a browser padlock icon and uses 'https://'. What does this security indicator actually guarantee?",
+        options: [
+          "Traffic between your browser and the site is encrypted, not that the site is safe",
+          "The website owner has been verified as a legitimate global financial institution",
+          "The web page has been scanned and certified free of all credential-theft forms",
+          "Your corporate password is automatically hashed before leaving your keyboard"
+        ],
+        correct: 0,
+        rationale: "Attackers easily obtain free TLS/SSL certificates for phishing domains; HTTPS only encrypts data in transit and never proves website legitimacy."
+      },
+      {
+        topic: "Clone Phishing",
+        stem: "In a 'clone phishing' attack, how does the adversary construct a convincing fraudulent message?",
+        options: [
+          "By duplicating a legitimate previously delivered email and replacing links or files",
+          "By compromising the victim's physical SIM card through a telecom store representative",
+          "By intercepting unencrypted Wi-Fi packets at a local airport coffee shop hotspot",
+          "By guessing common dictionary passwords against an exposed remote desktop port"
+        ],
+        correct: 0,
+        rationale: "Clone phishing copies the exact formatting, branding, and text of a real email—often claiming to be an updated version—while swapping in malicious links."
+      },
+      {
+        topic: "Vendor Email Compromise",
+        stem: "A long-standing supplier emails you from a slightly altered domain requesting that all future invoice payments be wired to a new bank account. What must you do first?",
+        options: [
+          "Call the vendor using a previously verified phone number from your master file",
+          "Reply directly to the email asking for a scanned copy of their bank passbook",
+          "Update the vendor's banking details immediately to avoid late payment penalties",
+          "Send a small test wire transfer to verify whether the new account accepts funds"
+        ],
+        correct: 0,
+        rationale: "Vendor Email Compromise (VEC) diverts legitimate B2B payments. Out-of-band voice verification using pre-existing contact records prevents wire fraud."
+      },
+      {
+        topic: "Macro-Enabled Documents",
+        stem: "An external resume or shipping receipt opens in your word processor and displays a yellow banner asking you to click 'Enable Content'. What is the primary risk?",
+        options: [
+          "Enabling macros executes embedded code that can download malicious payloads",
+          "Clicking the banner automatically uploads your local desktop files to the cloud",
+          "Enabling content permanently changes your default system font and page margins",
+          "The document will immediately print hundreds of blank pages on network printers"
+        ],
+        correct: 0,
+        rationale: "Malicious Office documents rely on users clicking 'Enable Content' to run VBA macros that fetch and execute malware on the workstation."
+      },
+      {
+        topic: "Smishing & Vishing",
+        stem: "An attacker sends an SMS text message claiming a courier package failed delivery and includes a shortened link to reschedule. What is this attack vector called?",
+        options: [
+          "Smishing, which conducts social engineering attacks over mobile text messaging",
+          "Vishing, which conducts fraudulent voice calls using spoofed caller ID numbers",
+          "Pharming, which poisons local DNS caches to redirect legitimate web traffic",
+          "Watering hole, which compromises industry websites frequented by target groups"
+        ],
+        correct: 0,
+        rationale: "Smishing (SMS phishing) uses text messages with shortened URLs to lure mobile users into entering payment card details or installing malicious apps."
+      },
+      {
+        topic: "Incident Reporting",
+        stem: "You realize you accidentally entered your corporate password into a convincing phishing website ten minutes ago. What is your highest-priority action?",
+        options: [
+          "Change your password immediately and report the incident to the security team",
+          "Delete the phishing email from your inbox and empty your deleted items folder",
+          "Shut down your workstation for the rest of the day without notifying your manager",
+          "Wait until your next scheduled password expiration date to update your login"
+        ],
+        correct: 0,
+        rationale: "Rapid password rotation revokes the stolen credential before attackers use it, and alerting Security allows them to block the domain and check for unauthorized logins."
+      },
+      {
+        topic: "Subdomain Deception",
+        stem: "Consider the web address 'https://login.yourbank.security-verify-alert.com'. Which organization actually owns and controls this domain?",
+        options: [
+          "The owner of 'security-verify-alert.com', using your bank's name as a subdomain",
+          "Your actual bank, using a dedicated cloud subdomain for customer verification",
+          "An accredited government banking regulator overseeing online fraud prevention",
+          "Your internet service provider filtering suspicious outbound web connections"
+        ],
+        correct: 0,
+        rationale: "In a URL, the true registrable domain sits immediately to the left of the first single slash (here, 'security-verify-alert.com'); everything before it is a subdomain."
+      },
+      {
+        topic: "Zero-Trust Verification",
+        stem: "Which daily habit provides the strongest defense against sophisticated email phishing across an organization?",
+        options: [
+          "Verifying unusual requests out-of-band and reporting suspicious emails promptly",
+          "Opening suspicious attachments inside a personal webmail account to test safety",
+          "Trusting every email that includes a polite greeting and valid corporate signature",
+          "Disabling automatic software updates so security banners stop interrupting work"
+        ],
+        correct: 0,
+        rationale: "Combining healthy skepticism, out-of-band verification for sensitive actions, and prompt reporting protects both the individual and the wider organization."
+      }
+    ];
+
+    const state = {
+      idx: 0,
+      answers: Array(QUESTIONS.length).fill(null) // stores selected option index
+    };
+
+    const els = {
+      qGrid: document.getElementById('qGrid'),
+      scoreHud: document.getElementById('scoreHud'),
+      progBar: document.getElementById('progBar'),
+      topicBadge: document.getElementById('topicBadge'),
+      qCounter: document.getElementById('qCounter'),
+      qStem: document.getElementById('qStem'),
+      optionsBox: document.getElementById('optionsBox'),
+      rationaleBox: document.getElementById('rationaleBox'),
+      rationaleTitle: document.getElementById('rationaleTitle'),
+      rationaleText: document.getElementById('rationaleText'),
+      questionStage: document.getElementById('questionStage'),
+      resultStage: document.getElementById('resultStage'),
+      footerBar: document.getElementById('footerBar'),
+      prevBtn: document.getElementById('prevBtn'),
+      nextBtn: document.getElementById('nextBtn'),
+      finalRing: document.getElementById('finalRing'),
+      finalPct: document.getElementById('finalPct'),
+      finalHeading: document.getElementById('finalHeading'),
+      finalSub: document.getElementById('finalSub'),
+      resCorrect: document.getElementById('resCorrect'),
+      resWrong: document.getElementById('resWrong'),
+      retakeBtn: document.getElementById('retakeBtn')
+    };
+
+    function buildPalette() {
+      els.qGrid.innerHTML = '';
+      QUESTIONS.forEach((q, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'q-dot';
+        btn.textContent = i + 1;
+        btn.setAttribute('aria-label', `Go to question ${i + 1}`);
+        if (i === state.idx && els.resultStage.style.display !== 'block') {
+          btn.classList.add('current');
+        }
+        if (state.answers[i] !== null) {
+          btn.classList.add(state.answers[i] === q.correct ? 'ans-correct' : 'ans-wrong');
+        }
+        btn.addEventListener('click', () => {
+          showQuestionView();
+          state.idx = i;
+          render();
+        });
+        els.qGrid.appendChild(btn);
+      });
+    }
+
+    function showQuestionView() {
+      els.resultStage.style.display = 'none';
+      els.questionStage.style.display = 'block';
+      els.footerBar.style.display = 'flex';
+    }
+
+    function updateHud() {
+      const answeredCount = state.answers.filter(a => a !== null).length;
+      const correctCount = state.answers.reduce((acc, ans, i) => acc + (ans === QUESTIONS[i].correct ? 1 : 0), 0);
+      els.scoreHud.textContent = `Score: ${correctCount} / ${QUESTIONS.length}`;
+      els.progBar.style.width = `${Math.max(5, Math.round((answeredCount / QUESTIONS.length) * 100))}%`;
+    }
+
+    function render() {
+      const q = QUESTIONS[state.idx];
+      const userAns = state.answers[state.idx];
+      const letters = ['A', 'B', 'C', 'D'];
+
+      els.topicBadge.textContent = q.topic;
+      els.qCounter.textContent = `Question ${state.idx + 1} of ${QUESTIONS.length}`;
+      els.qStem.textContent = `${state.idx + 1}. ${q.stem}`;
+
+      els.optionsBox.innerHTML = '';
+      q.options.forEach((optText, optIdx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'opt-btn';
+        btn.innerHTML = `<span class="opt-key">${letters[optIdx]}</span><span>${optText}</span>`;
+
+        if (userAns !== null) {
+          btn.disabled = true;
+          if (optIdx === q.correct) btn.classList.add('correct');
+          else if (optIdx === userAns) btn.classList.add('wrong');
+        } else {
+          btn.addEventListener('click', () => {
+            state.answers[state.idx] = optIdx;
+            render();
+          });
+        }
+        els.optionsBox.appendChild(btn);
+      });
+
+      if (userAns !== null) {
+        const isRight = userAns === q.correct;
+        els.rationaleBox.className = 'rationale-box ' + (isRight ? 'show-ok' : 'show-err');
+        els.rationaleTitle.textContent = isRight ? 'Correct!' : 'Incorrect — Review Key Takeaway';
+        els.rationaleText.textContent = q.rationale;
+      } else {
+        els.rationaleBox.className = 'rationale-box';
+      }
+
+      els.prevBtn.disabled = state.idx === 0;
+      els.nextBtn.textContent = state.idx === QUESTIONS.length - 1 ? 'View Final Score →' : 'Next Question →';
+
+      updateHud();
+      buildPalette();
+    }
+
+    function showResults() {
+      const correctCount = state.answers.reduce((acc, ans, i) => acc + (ans === QUESTIONS[i].correct ? 1 : 0), 0);
+      const wrongCount = QUESTIONS.length - correctCount;
+      const pct = Math.round((correctCount / QUESTIONS.length) * 100);
+      const passed = pct >= 80;
+
+      els.questionStage.style.display = 'none';
+      els.footerBar.style.display = 'none';
+      els.resultStage.style.display = 'block';
+
+      els.topicBadge.textContent = 'Assessment Scorecard';
+      els.qCounter.textContent = '20 of 20 Reviewed';
+      els.finalPct.textContent = `${pct}%`;
+      els.finalRing.style.background = `conic-gradient(${passed ? 'var(--teal)' : 'var(--primary)'} 0% ${pct}%, #DCE3ED ${pct}% 100%)`;
+      els.resCorrect.textContent = correctCount;
+      els.resWrong.textContent = wrongCount;
+
+      if (passed) {
+        els.finalHeading.textContent = 'Certification Benchmark Passed!';
+        els.finalSub.textContent = `You scored ${correctCount} out of ${QUESTIONS.length} (${pct}%), demonstrating strong readiness to spot and report email phishing threats.`;
+      } else {
+        els.finalHeading.textContent = 'Review & Retake Recommended';
+        els.finalSub.textContent = `You scored ${correctCount} out of ${QUESTIONS.length} (${pct}%). Click any red question number on the left to review the explanation, or retake the assessment.`;
+      }
+
+      updateHud();
+      buildPalette();
+    }
+
+    els.prevBtn.addEventListener('click', () => {
+      if (state.idx > 0) {
+        state.idx--;
+        render();
+      }
+    });
+
+    els.nextBtn.addEventListener('click', () => {
+      if (state.idx < QUESTIONS.length - 1) {
+        state.idx++;
+        render();
+      } else {
+        showResults();
+      }
+    });
+
+    els.retakeBtn.addEventListener('click', () => {
+      state.idx = 0;
+      state.answers = Array(QUESTIONS.length).fill(null);
+      showQuestionView();
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
