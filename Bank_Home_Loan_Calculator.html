@@ -1,0 +1,699 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Home Loan &amp; Property Loan Eligibility Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0056D2;
+      --primary-hover: #00419E;
+      --primary-soft: #EBF3FE;
+      --primary-border: #C2D7FA;
+      --ink: #1F1F1F;
+      --muted: #536073;
+      --bg: #F5F7FA;
+      --card: #FFFFFF;
+      --line: #DCE3ED;
+      --teal: #0F766E;
+      --teal-soft: #ECFDF5;
+      --slate-dark: #0F172A;
+      color-scheme: light;
+    }
+
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.6 "Source Sans 3", system-ui, -apple-system, sans-serif;
+      padding-bottom: env(safe-area-inset-bottom, 36px);
+    }
+
+    /* Clean Top Bar */
+    .topbar {
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #0056D2, #1D4ED8);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 12px rgba(0, 86, 210, 0.22);
+    }
+    .brand-title {
+      font-weight: 800;
+      font-size: 1.08rem;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+    .brand-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Mode Switch in Topbar */
+    .mode-pills {
+      display: inline-flex;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      gap: 4px;
+    }
+    .mode-btn {
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 7px 16px;
+      border-radius: 9px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 36px;
+      transition: all 0.15s ease;
+    }
+    .mode-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(0, 86, 210, 0.22);
+    }
+
+    .wrap {
+      max-width: 1080px;
+      margin: 26px auto;
+      padding: 0 20px;
+    }
+
+    /* Simple, Premium 2-Column Layout */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 880px) {
+      .calc-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 26px 28px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #EEF2F7;
+    }
+    .icon-box {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+    .card-header h1, .card-header h2 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+    .card-header p {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Slider Controls */
+    .control {
+      margin-bottom: 20px;
+    }
+    .control:last-child {
+      margin-bottom: 0;
+    }
+    .control-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .lbl {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .lbl svg {
+      color: var(--primary);
+      flex: none;
+    }
+    .val-box {
+      display: inline-flex;
+      align-items: center;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      border-radius: 9px;
+      padding: 4px 11px;
+      gap: 4px;
+    }
+    .val-box span {
+      font-weight: 800;
+      font-size: 0.94rem;
+      color: var(--primary);
+    }
+    .val-box input {
+      width: 94px;
+      border: 0;
+      background: transparent;
+      font: inherit;
+      font-weight: 800;
+      font-size: 0.96rem;
+      color: var(--primary);
+      text-align: right;
+      outline: none;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      height: 6px;
+      border-radius: 6px;
+      background: #DCE3ED;
+      cursor: pointer;
+    }
+    .ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid #EEF2F7;
+    }
+    @media (max-width: 520px) {
+      .row-2 { grid-template-columns: 1fr; }
+    }
+
+    /* Right Column: Clean Result Hero + Breakdown */
+    .result-hero {
+      background: linear-gradient(135deg, #003E99 0%, #0056D2 65%, #1B6EF3 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 26px 28px;
+      box-shadow: 0 14px 32px rgba(0, 86, 210, 0.2);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .result-hero::after {
+      content: "";
+      position: absolute;
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      border: 30px solid rgba(255, 255, 255, 0.08);
+      right: -60px;
+      top: -70px;
+      pointer-events: none;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 14px;
+    }
+    .hero-lbl {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #DBEAFE;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .hero-amount {
+      font-size: 2.5rem;
+      font-weight: 800;
+      line-height: 1.15;
+      margin: 4px 0 18px;
+    }
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .m-tile {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .m-tile span {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #DBEAFE;
+    }
+    .m-tile strong {
+      display: block;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #fff;
+      margin-top: 2px;
+    }
+
+    /* Simple Donut + Summary List */
+    .donut-row {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      flex-wrap: wrap;
+    }
+    .donut {
+      width: 124px;
+      height: 124px;
+      border-radius: 50%;
+      background: conic-gradient(var(--primary) 0% 60%, #93C5FD 60% 100%);
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+    .donut-inner {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: var(--card);
+      display: grid;
+      place-items: center;
+      text-align: center;
+      line-height: 1.15;
+    }
+    .donut-inner small {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .donut-inner strong {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .summary-list {
+      flex: 1;
+      min-width: 200px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sum-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.93rem;
+    }
+    .sum-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+    }
+    .dot.p { background: var(--primary); }
+    .dot.i { background: #93C5FD; }
+    .dot.t { background: var(--slate-dark); }
+
+    .cap-strip {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid #EEF2F7;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .cap-strip strong {
+      color: var(--teal);
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-lockup">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Home Loan &amp; Property Loan Calculator</div>
+          <div class="brand-sub">Bank Eligibility &amp; Monthly EMI Estimator</div>
+        </div>
+      </div>
+
+      <div class="mode-pills" role="group" aria-label="Select Loan Type">
+        <button class="mode-btn active" id="btnHL" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/></svg>
+          Home Loan
+        </button>
+        <button class="mode-btn" id="btnLAP" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+          Loan Against Property
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="calc-grid">
+      <!-- LEFT: CLEAN INPUTS -->
+      <section class="card">
+        <div class="card-header">
+          <div class="icon-box" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="10" y2="10"/><line x1="14" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="10" y2="14"/><line x1="14" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="16" y2="18"/></svg>
+          </div>
+          <div>
+            <h1>Calculate Your Loan Eligibility</h1>
+            <p>Adjust income, property value, and tenure to check bank sanction limit</p>
+          </div>
+        </div>
+
+        <!-- Monthly Income -->
+        <div class="control">
+          <div class="control-row">
+            <label class="lbl" for="incNum">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+              Net Monthly Income
+            </label>
+            <div class="val-box"><span>₹</span><input id="incNum" type="number" value="50000" min="10000" max="500000" step="1000"></div>
+          </div>
+          <input id="incRng" type="range" min="10000" max="200000" step="1000" value="50000">
+          <div class="ticks"><span>₹10,000</span><span>₹1,00,000</span><span>₹2,00,000</span></div>
+        </div>
+
+        <!-- Existing Monthly EMIs -->
+        <div class="control">
+          <div class="control-row">
+            <label class="lbl" for="oblNum">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+              Existing Monthly EMIs
+            </label>
+            <div class="val-box"><span>₹</span><input id="oblNum" type="number" value="5000" min="0" max="200000" step="500"></div>
+          </div>
+          <input id="oblRng" type="range" min="0" max="60000" step="500" value="5000">
+          <div class="ticks"><span>₹0</span><span>₹30,000</span><span>₹60,000</span></div>
+        </div>
+
+        <!-- Property Market Value -->
+        <div class="control">
+          <div class="control-row">
+            <label class="lbl" for="propNum">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
+              Property Market Value
+            </label>
+            <div class="val-box"><span>₹</span><input id="propNum" type="number" value="3000000" min="200000" max="50000000" step="100000"></div>
+          </div>
+          <input id="propRng" type="range" min="500000" max="15000000" step="100000" value="3000000">
+          <div class="ticks"><span>₹5 Lakhs</span><span>₹75 Lakhs</span><span>₹1.5 Crore</span></div>
+        </div>
+
+        <div class="row-2">
+          <!-- Tenure -->
+          <div class="control" style="margin-bottom:0;">
+            <div class="control-row">
+              <label class="lbl" for="tenNum">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                Tenure
+              </label>
+              <div class="val-box"><input id="tenNum" type="number" value="15" min="2" max="20" step="1" style="width:44px;"><span>Yrs</span></div>
+            </div>
+            <input id="tenRng" type="range" min="2" max="20" step="1" value="15">
+          </div>
+
+          <!-- Interest Rate -->
+          <div class="control" style="margin-bottom:0;">
+            <div class="control-row">
+              <label class="lbl" for="rateNum">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                Interest Rate
+              </label>
+              <div class="val-box"><input id="rateNum" type="number" value="11.5" min="7" max="18" step="0.25" style="width:50px;"><span>%</span></div>
+            </div>
+            <input id="rateRng" type="range" min="7" max="18" step="0.25" value="11.5">
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: PREMIUM RESULT CARD -->
+      <div>
+        <section class="result-hero" aria-live="polite">
+          <div class="status-pill">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <span id="modeTag">Home Loan &bull; Up to 90% LTV</span>
+          </div>
+          <div class="hero-lbl">Eligible Bank Sanction Amount</div>
+          <div class="hero-amount" id="eligibleVal">₹21,39,800</div>
+
+          <div class="hero-metrics">
+            <div class="m-tile">
+              <span>Estimated Monthly EMI</span>
+              <strong id="emiVal">₹25,000</strong>
+            </div>
+            <div class="m-tile">
+              <span>Maximum Property Cap</span>
+              <strong id="propCapVal">₹27,00,000</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <div class="icon-box" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+            </div>
+            <div>
+              <h2>Repayment Breakdown</h2>
+              <p>Principal vs. total interest over selected tenure</p>
+            </div>
+          </div>
+
+          <div class="donut-row">
+            <div class="donut" id="donutChart">
+              <div class="donut-inner">
+                <small>Principal</small>
+                <strong id="prinPct">48%</strong>
+              </div>
+            </div>
+            <div class="summary-list">
+              <div class="sum-item">
+                <span class="sum-left"><span class="dot p"></span>Sanctioned Principal</span>
+                <strong id="sumPrin">₹21,39,800</strong>
+              </div>
+              <div class="sum-item">
+                <span class="sum-left"><span class="dot i"></span>Total Interest</span>
+                <strong id="sumInt">₹23,60,200</strong>
+              </div>
+              <div class="sum-item" style="border-top:1px solid var(--line); padding-top:8px;">
+                <span class="sum-left"><span class="dot t"></span>Total Payable</span>
+                <strong id="sumTot">₹45,00,000</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="cap-strip">
+            <span>Underwriting Rule (60% FOIR)</span>
+            <strong id="ruleNote">Capped by Monthly Income Capacity</strong>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const els = {
+      btnHL: document.getElementById('btnHL'),
+      btnLAP: document.getElementById('btnLAP'),
+      incNum: document.getElementById('incNum'),
+      incRng: document.getElementById('incRng'),
+      oblNum: document.getElementById('oblNum'),
+      oblRng: document.getElementById('oblRng'),
+      propNum: document.getElementById('propNum'),
+      propRng: document.getElementById('propRng'),
+      tenNum: document.getElementById('tenNum'),
+      tenRng: document.getElementById('tenRng'),
+      rateNum: document.getElementById('rateNum'),
+      rateRng: document.getElementById('rateRng'),
+      modeTag: document.getElementById('modeTag'),
+      eligibleVal: document.getElementById('eligibleVal'),
+      emiVal: document.getElementById('emiVal'),
+      propCapVal: document.getElementById('propCapVal'),
+      donutChart: document.getElementById('donutChart'),
+      prinPct: document.getElementById('prinPct'),
+      sumPrin: document.getElementById('sumPrin'),
+      sumInt: document.getElementById('sumInt'),
+      sumTot: document.getElementById('sumTot'),
+      ruleNote: document.getElementById('ruleNote')
+    };
+
+    let loanType = 'HL';
+
+    function bindPair(num, rng) {
+      num.addEventListener('input', () => { rng.value = num.value; update(); });
+      rng.addEventListener('input', () => { num.value = rng.value; update(); });
+    }
+
+    bindPair(els.incNum, els.incRng);
+    bindPair(els.oblNum, els.oblRng);
+    bindPair(els.propNum, els.propRng);
+    bindPair(els.tenNum, els.tenRng);
+    bindPair(els.rateNum, els.rateRng);
+
+    els.btnHL.addEventListener('click', () => {
+      loanType = 'HL';
+      els.btnHL.classList.add('active');
+      els.btnLAP.classList.remove('active');
+      if (Number(els.tenNum.value) > 20) {
+        els.tenNum.value = els.tenRng.value = 20;
+      }
+      els.tenNum.max = els.tenRng.max = 20;
+      update();
+    });
+
+    els.btnLAP.addEventListener('click', () => {
+      loanType = 'LAP';
+      els.btnLAP.classList.add('active');
+      els.btnHL.classList.remove('active');
+      if (Number(els.tenNum.value) > 15) {
+        els.tenNum.value = els.tenRng.value = 15;
+      }
+      els.tenNum.max = els.tenRng.max = 15;
+      update();
+    });
+
+    function fmt(n) {
+      return '₹' + Math.round(n).toLocaleString('en-IN');
+    }
+
+    function update() {
+      const income = Math.max(0, Number(els.incNum.value) || 0);
+      const obl = Math.max(0, Number(els.oblNum.value) || 0);
+      const propVal = Math.max(0, Number(els.propNum.value) || 0);
+      const years = Math.max(1, Number(els.tenNum.value) || 10);
+      const rate = Math.max(1, Number(els.rateNum.value) || 11.5);
+
+      const r = (rate / 12) / 100;
+      const n = years * 12;
+      const factor = Math.pow(1 + r, n);
+      const emiPerLakh = (100000 * r * factor) / (factor - 1);
+
+      // 60% FOIR Income Eligibility
+      const serviceableEmi = Math.max(0, (income * 0.60) - obl);
+      const incomeCap = (serviceableEmi / emiPerLakh) * 100000;
+
+      // Property LTV Cap
+      let ltv = 0.65;
+      if (loanType === 'HL') {
+        if (propVal <= 3000000) ltv = 0.90;
+        else if (propVal <= 7500000) ltv = 0.80;
+        else ltv = 0.75;
+      } else {
+        ltv = 0.65;
+      }
+      const propCap = propVal * ltv;
+
+      // Bank sanctions lower of Income Cap & Property Cap
+      const sanctioned = Math.max(0, Math.min(incomeCap, propCap));
+      const monthlyEmi = (sanctioned / 100000) * emiPerLakh;
+      const totalPayable = monthlyEmi * n;
+      const totalInterest = Math.max(0, totalPayable - sanctioned);
+
+      els.modeTag.textContent = loanType === 'HL'
+        ? `Home Loan • ${Math.round(ltv * 100)}% Property LTV`
+        : `Loan Against Property • 65% Property LTV`;
+
+      els.eligibleVal.textContent = fmt(sanctioned);
+      els.emiVal.textContent = fmt(monthlyEmi);
+      els.propCapVal.textContent = fmt(propCap);
+
+      const prinShare = totalPayable > 0 ? Math.round((sanctioned / totalPayable) * 100) : 100;
+      els.donutChart.style.background = `conic-gradient(var(--primary) 0% ${prinShare}%, #93C5FD ${prinShare}% 100%)`;
+      els.prinPct.textContent = prinShare + '%';
+      els.sumPrin.textContent = fmt(sanctioned);
+      els.sumInt.textContent = fmt(totalInterest);
+      els.sumTot.textContent = fmt(totalPayable);
+
+      els.ruleNote.textContent = incomeCap <= propCap
+        ? 'Capped by Monthly Income Capacity'
+        : 'Capped by Property Value LTV';
+    }
+
+    update();
+  </script>
+</body>
+</html>
