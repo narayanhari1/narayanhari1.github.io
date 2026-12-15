@@ -1,0 +1,893 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Rural Home Loan &amp; Loan Against Property — Interactive Module</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0056D2;
+      --primary-hover: #00419E;
+      --primary-soft: #EBF3FE;
+      --primary-border: #C2D7FA;
+      --ink: #1F1F1F;
+      --muted: #536073;
+      --bg: #F5F7FA;
+      --card: #FFFFFF;
+      --line: #DCE3ED;
+      --teal: #0F766E;
+      --teal-soft: #ECFDF5;
+      --gold: #B45309;
+      --gold-soft: #FFFBEB;
+      color-scheme: light;
+    }
+
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.6 "Source Sans 3", system-ui, -apple-system, sans-serif;
+      padding-bottom: env(safe-area-inset-bottom, 32px);
+    }
+
+    /* Top Course Bar */
+    .topbar {
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .topbar-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+    .brand-title {
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+    .brand-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .pill-stat {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 6px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--primary-border);
+    }
+    .btn-outline {
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1.5px solid var(--primary);
+      background: var(--card);
+      color: var(--primary);
+      cursor: pointer;
+      min-height: 38px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .btn-outline:hover {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* Hero Banner */
+    .wrap {
+      max-width: 1040px;
+      margin: 24px auto;
+      padding: 0 20px;
+    }
+    .hero {
+      background: linear-gradient(125deg, #003E99 0%, #0056D2 62%, #1B6EF3 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 28px 32px;
+      box-shadow: 0 12px 30px rgba(0, 86, 210, 0.16);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      border: 34px solid rgba(255, 255, 255, 0.08);
+      right: -60px;
+      top: -80px;
+      pointer-events: none;
+    }
+    .hero-kicker {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      color: #E2EDFF;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+    }
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 1.85rem;
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+    }
+    .hero p {
+      margin: 0;
+      max-width: 720px;
+      font-size: 1.02rem;
+      color: #E6EFFD;
+    }
+
+    /* Filter Tabs */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .filter-btn {
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 24px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--muted);
+      cursor: pointer;
+      min-height: 40px;
+      transition: all 0.15s ease;
+    }
+    .filter-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .filter-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(0, 86, 210, 0.22);
+    }
+
+    /* Premium Accordion List */
+    .accordion-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .acc-item {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .acc-item.open {
+      border-color: var(--primary);
+      box-shadow: 0 10px 26px rgba(0, 86, 210, 0.1);
+    }
+    .acc-trigger {
+      width: 100%;
+      background: transparent;
+      border: 0;
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      text-align: left;
+      cursor: pointer;
+      font: inherit;
+      color: var(--ink);
+    }
+    .acc-trigger:hover {
+      background: #FAFCFF;
+    }
+    .acc-trigger:focus-visible {
+      outline: 3px solid #8EC0FF;
+      outline-offset: -3px;
+    }
+    .acc-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+    .acc-num {
+      flex: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: grid;
+      place-items: center;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .acc-item.open .acc-num {
+      background: var(--primary);
+      color: #fff;
+    }
+    .acc-heading-group {
+      min-width: 0;
+    }
+    .acc-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+      display: block;
+      margin-bottom: 2px;
+    }
+    .acc-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.3;
+      display: block;
+    }
+    .acc-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: none;
+    }
+    .status-dot {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 12px;
+      background: var(--teal-soft);
+      color: var(--teal);
+      display: none;
+    }
+    .acc-item.visited .status-dot {
+      display: inline-block;
+    }
+    .acc-chevron {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--bg);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      transition: transform 0.25s ease, background 0.2s ease;
+    }
+    .acc-item.open .acc-chevron {
+      transform: rotate(180deg);
+      background: var(--primary-soft);
+    }
+
+    /* Accordion Body */
+    .acc-panel {
+      display: none;
+      padding: 0 22px 22px 72px;
+      border-top: 1px solid #EEF2F7;
+    }
+    .acc-item.open .acc-panel {
+      display: block;
+      animation: fadeSlide 0.22s ease;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (max-width: 680px) {
+      .acc-panel { padding: 14px 18px 18px; }
+      .hero { padding: 22px 20px; }
+      .hero h1 { font-size: 1.45rem; }
+    }
+
+    .panel-lead {
+      margin: 14px 0;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    /* Structured Content Grid inside Accordion */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 12px 0;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 12px 0;
+    }
+    @media (max-width: 760px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .info-card {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .info-card.highlight {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+    }
+    .info-card h4 {
+      margin: 0 0 6px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .info-card ul, .clean-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.94rem;
+    }
+    .info-card li + li, .clean-list li + li {
+      margin-top: 5px;
+    }
+
+    /* Clean Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 12px 0;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      background: var(--card);
+    }
+    th {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      text-align: left;
+      padding: 10px 14px;
+    }
+    td {
+      padding: 10px 14px;
+      border-top: 1px solid var(--line);
+      vertical-align: top;
+    }
+    tr:nth-child(even) td {
+      background: #F9FBFD;
+    }
+
+    .callout-bar {
+      background: var(--gold-soft);
+      border-left: 4px solid var(--gold);
+      border-radius: 8px;
+      padding: 11px 14px;
+      font-size: 0.93rem;
+      margin-top: 12px;
+    }
+    .formula-box {
+      background: #0F172A;
+      color: #F8FAFC;
+      border-radius: 10px;
+      padding: 13px 16px;
+      font-weight: 700;
+      font-size: 0.96rem;
+      text-align: center;
+      margin: 12px 0;
+      letter-spacing: 0.01em;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-lockup">
+        <div class="brand-badge">RL</div>
+        <div>
+          <div class="brand-title">Rural Retail Lending Mastery</div>
+          <div class="brand-sub">IDFC FIRST Bank &bull; Product &amp; Credit Assessment Guide</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="pill-stat" id="progressStat">1 of 8 Sections Explored</span>
+        <button class="btn-outline" id="toggleAllBtn" type="button">Expand All</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <span class="hero-kicker">Interactive Reference Accordion</span>
+      <h1>Rural Home Loan &amp; Loan Against Property (LAP)</h1>
+      <p>Explore product variants, target customer profiles, disbursement rules, FOIR &amp; LTV eligibility calculations, Light Documentation waivers, and PMAY subsidy guidelines.</p>
+    </section>
+
+    <div class="filter-bar" role="tablist" aria-label="Filter topics">
+      <button class="filter-btn active" data-filter="all" type="button">All Topics (8)</button>
+      <button class="filter-btn" data-filter="products" type="button">Products &amp; Segments</button>
+      <button class="filter-btn" data-filter="credit" type="button">Credit &amp; Eligibility</button>
+      <button class="filter-btn" data-filter="operations" type="button">Subsidy &amp; MRO Process</button>
+    </div>
+
+    <div class="accordion-stack" id="accordionRoot">
+
+      <!-- 1. Mortgage Loan Fundamentals -->
+      <article class="acc-item open visited" data-cat="products">
+        <button class="acc-trigger" type="button" aria-expanded="true">
+          <div class="acc-left">
+            <span class="acc-num">01</span>
+            <div class="acc-heading-group">
+              <span class="acc-tag">Foundations</span>
+              <span class="acc-title">Mortgage Loan Fundamentals, Parties &amp; Strategic Value</span>
+            </div>
+          </div>
+          <div class="acc-right">
+            <span class="status-dot">Viewed</span>
+            <span class="acc-chevron" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </span>
+          </div>
+        </button>
+        <div class="acc-panel">
+          <p class="panel-lead">A mortgage loan raises funds to buy or build immovable property (Home Loan) or unlocks equity from existing property for personal or business requirements (Loan Against Property). In both cases, the property acts as <strong>Primary Security</strong>.</p>
+          <div class="grid-2">
+            <div class="info-card">
+              <h4>Four Core Legal Elements</h4>
+              <ul>
+                <li><strong>Mortgagor:</strong> The borrower transferring an interest in specific immovable property as security.</li>
+                <li><strong>Mortgagee:</strong> The lender (IDFC FIRST Bank) receiving the security interest.</li>
+                <li><strong>Mortgage Money:</strong> Principal loan amount and accrued interest secured by the property.</li>
+                <li><strong>Mortgage Deed:</strong> The legal instrument executing and recording the property transfer.</li>
+              </ul>
+            </div>
+            <div class="info-card highlight">
+              <h4>Strategic Value for the Bank</h4>
+              <ul>
+                <li>Builds a stable, long-term retail secured asset portfolio with lower risk.</li>
+                <li>Generates strong Priority Sector Lending (PSL) qualification in rural markets.</li>
+                <li>Captures customer lifecycle needs and deepens wallet share via cross-selling.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 2. Target Customer Segments -->
+      <article class="acc-item" data-cat="products">
+        <button class="acc-trigger" type="button" aria-expanded="false">
+          <div class="acc-left">
+            <span class="acc-num">02</span>
+            <div class="acc-heading-group">
+              <span class="acc-tag">Market Segmentation</span>
+              <span class="acc-title">Target Customer Profiles &amp; Outreach Channels</span>
+            </div>
+          </div>
+          <div class="acc-right">
+            <span class="status-dot">Viewed</span>
+            <span class="acc-chevron" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </span>
+          </div>
+        </button>
+        <div class="acc-panel">
+          <p class="panel-lead">Identifying whether an applicant is Salaried or Self-Employed determines the documentation checklist, credit assessment program, and maximum tenure.</p>
+          <div class="grid-3">
+            <div class="info-card">
+              <h4>Salaried Segment</h4>
+              <ul>
+                <li><strong>Government:</strong> Central/State Govt., PSUs, Municipal Corps, Govt. Schools.</li>
+                <li><strong>Corporate:</strong> Public Ltd. &amp; large private sector companies.</li>
+                <li><strong>Other Salaried:</strong> Small Pvt. Ltd., partnership &amp; proprietorship employees.</li>
+              </ul>
+            </div>
+            <div class="info-card">
+              <h4>Self-Employed (SEP / SENP)</h4>
+              <ul>
+                <li><strong>SEP:</strong> Doctors (incl. Ayurvedic), Engineers, CAs, CS, Architects.</li>
+                <li><strong>SENP:</strong> Kirana, medical, hardware, garments, repair shops &amp; restaurants.</li>
+                <li><strong>Allied Agri:</strong> Dairy, poultry, cattle, sheep &amp; goat rearing farmers.</li>
+              </ul>
+            </div>
+            <div class="info-card highlight">
+              <h4>Sourcing Channels</h4>
+              <ul>
+                <li><strong>Existing Base:</strong> Group meetings, asset RO referrals &amp; cold calling.</li>
+                <li><strong>Open Market:</strong> Canopy campaigns &amp; local commercial market visits.</li>
+                <li><strong>Ecosystem:</strong> Local builders, CAs/CS &amp; trader associations.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 3. Home Loan Purposes & Disbursement -->
+      <article class="acc-item" data-cat="products">
+        <button class="acc-trigger" type="button" aria-expanded="false">
+          <div class="acc-left">
+            <span class="acc-num">03</span>
+            <div class="acc-heading-group">
+              <span class="acc-tag">Rural Home Loan</span>
+              <span class="acc-title">7 Home Loan Purposes &amp; Tranche Disbursement Rules</span>
+            </div>
+          </div>
+          <div class="acc-right">
+            <span class="status-dot">Viewed</span>
+            <span class="acc-chevron" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </span>
+          </div>
+        </button>
+        <div class="acc-panel">
+          <div class="grid-2">
+            <div class="info-card">
+              <h4>Eligible Home Loan Purposes</h4>
+              <ul>
+                <li><strong>Ready / Resale Purchase:</strong> Single-tranche disbursal to builder/seller at registration.</li>
+                <li><strong>Self-Construction:</strong> Up to 100% of valuer-certified cost on owned plot.</li>
+                <li><strong>Plot + Construction:</strong> Plot paid at registration; construction released by stage.</li>
+                <li><strong>Renovation / Extension:</strong> Single tranche up to ₹2L; 50:50 above ₹2L.</li>
+                <li><strong>Refinance &amp; BT:</strong> Refinance up to 9 months; Balance Transfer &amp; Seller BT.</li>
+              </ul>
+            </div>
+            <div class="info-card highlight">
+              <h4>Self-Construction Tranches</h4>
+              <ul>
+                <li><strong>Up to ₹2 Lakh:</strong> Single-tranche disbursement to the borrower.</li>
+                <li><strong>₹2 Lakh – ₹4 Lakh:</strong> Two 50:50 tranches (Tranche 1 &le;70% plot value; Tranche 2 at 50% completion).</li>
+                <li><strong>Above ₹4 Lakh:</strong> Tranche 1 of ₹2L (&le;70% land value); balance linked to Plinth (40%), Roof (40%), and Flooring/Plastering (20%).</li>
+              </ul>
+            </div>
+          </div>
+          <div class="callout-bar">
+            <strong>Mandatory Plot Guideline:</strong> Plots must be residentially approved with an approach road outside negative areas. Borrowers must construct within <strong>36 months</strong>, or the facility is reclassified as a non-housing loan.
+          </div>
+        </div>
+      </article>
+
+      <!-- 4. Loan Against Property (LAP) -->
+      <article class="acc-item" data-cat="products">
+        <button class="acc-trigger" type="button" aria-expanded="false">
+          <div class="acc-left">
+            <span class="acc-num">04</span>
+            <div class="acc-heading-group">
+              <span class="acc-tag">Loan Against Property</span>
+              <span class="acc-title">LAP End-Uses, Collateral Variants &amp; LTV Grid</span>
+            </div>
+          </div>
+          <div class="acc-right">
+            <span class="status-dot">Viewed</span>
+            <span class="acc-chevron" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </span>
+          </div>
+        </button>
+        <div class="acc-panel">
+          <p class="panel-lead">Loan Against Property (LAP) includes only facilities where property serves as <strong>primary collateral</strong>, offering faster turnaround than working capital loans.</p>
+          <div class="grid-2">
+            <div class="info-card">
+              <h4>Approved End-Uses</h4>
+              <ul>
+                <li><strong>Business Growth:</strong> Expansion, stock purchase, machinery, and working capital.</li>
+                <li><strong>Debt Consolidation:</strong> Mortgage buyouts and high-cost loan refinancing.</li>
+                <li><strong>Personal Milestones:</strong> Higher education, marriage, travel, or property renovation.</li>
+              </ul>
+            </div>
+            <div class="info-card highlight">
+              <h4>Property Occupancy &amp; Max LTV</h4>
+              <ul>
+                <li><strong>Self-Occupied Residential:</strong> Up to 65% LTV</li>
+                <li><strong>Self-Occupied Commercial:</strong> Up to 55% LTV</li>
+                <li><strong>Rented Residential:</strong> Up to 55% LTV</li>
+                <li><strong>Rented Commercial / Vacant Residential:</strong> Up to 50% LTV</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 5. Credit Assessment Schemes -->
+      <article class="acc-item" data-cat="credit">
+        <button class="acc-trigger" type="button" aria-expanded="false">
+          <div class="acc-left">
+            <span class="acc-num">05</span>
+            <div class="acc-heading-group">
+              <span class="acc-tag">Product Attributes</span>
+              <span class="acc-title">Four Credit Assessment Schemes &amp; Catchment Limits</span>
+            </div>
+          </div>
+          <div class="acc-right">
+            <span class="status-dot">Viewed</span>
+            <span class="acc-chevron" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </span>
+          </div>
+        </button>
+        <div class="acc-panel">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Scheme Variant</th>
+                  <th>Target Segment</th>
+                  <th>Loan &amp; Tenure</th>
+                  <th>Key Documentation</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>1. Salaried Program</strong></td>
+                  <td>Govt., PSU, Public/Pvt Ltd. &amp; firm employees</td>
+                  <td>₹1L – ₹30L<br>24 – 180 Months</td>
+                  <td>3 months salary slips + 2 years ITR / Form 16</td>
+                </tr>
+                <tr>
+                  <td><strong>2. Verified Income</strong></td>
+                  <td>SEP, SENP &amp; Allied Agriculturists with ITR</td>
+                  <td>₹1L – ₹30L<br>24 – 180 Months</td>
+                  <td>Last 2 years Income Tax Returns (ITR)</td>
+                </tr>
+                <tr>
+                  <td><strong>3. Cash Flow Assessment</strong></td>
+                  <td>Small local traders (Kirana, hardware, medical, etc.)</td>
+                  <td>₹1L – ₹20L<br>24 – 120 Months</td>
+                  <td>3-year business vintage + 12m bank statement (no ITR required)</td>
+                </tr>
+                <tr>
+                  <td><strong>4. Balance Transfer (BT)</strong></td>
+                  <td>HL takeover + Top-up (Salaried &amp; Self-Employed)</td>
+                  <td>₹1L – ₹20L<br>24 – 240 Months</td>
+                  <td>18m EMI repayment track (&le;1 bounce in last 12m)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout-bar">
+            <strong>Geographical Limits:</strong> Customer residence and mortgaged property must lie within <strong>40 km</strong> of an IDFC FIRST branch (salaried workplace within <strong>50 km</strong> of sourcing branch). Light Documentation collateral is accepted up to <strong>₹20 Lakh</strong>.
+          </div>
+        </div>
+      </article>
+
+      <!-- 6. Customer Eligibility & FOIR Formula -->
+      <article class="acc-item" data-cat="credit">
+        <button class="acc-trigger" type="button" aria-expanded="false">
+          <div class="acc-left">
+            <span class="acc-num">06</span>
+            <div class="acc-heading-group">
+              <span class="acc-tag">Underwriting Rules</span>
+              <span class="acc-title">Customer Eligibility Norms, FOIR Formula &amp; Case Calculation</span>
+            </div>
+          </div>
+          <div class="acc-right">
+            <span class="status-dot">Viewed</span>
+            <span class="acc-chevron" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </span>
+          </div>
+        </button>
+        <div class="acc-panel">
+          <div class="grid-2">
+            <div class="info-card">
+              <h4>Age, Experience &amp; Income Norms</h4>
+              <ul>
+                <li><strong>Age:</strong> Salaried 21/23–60 yrs; SEP/SENP 23–70 yrs (non-income owner up to 75 yrs).</li>
+                <li><strong>Co-Borrower:</strong> Mandatory immediate family member (spouse, son, father, mother).</li>
+                <li><strong>Experience:</strong> Salaried min 3 yrs (2 yrs if &gt;12m in current job); SEP/SENP min 2 yrs.</li>
+                <li><strong>Min Income:</strong> Salaried ₹10,000/month; SEP/SENP ₹1.20 Lakh/annum.</li>
+              </ul>
+            </div>
+            <div class="info-card highlight">
+              <h4>Property &amp; Home Loan LTV Grid</h4>
+              <ul>
+                <li><strong>Property Age &amp; Area:</strong> Max 60 yrs old (residual life &gt; tenure + 10 yrs); &gt;200 sq.ft. residential / &gt;100 sq.ft. commercial.</li>
+                <li><strong>HL up to ₹30L:</strong> Up to 90% of Market Value</li>
+                <li><strong>HL &gt;₹30L – ₹75L:</strong> Up to 80% of Market Value</li>
+                <li><strong>HL &gt;₹75L:</strong> Up to 75% (70% for plot+construction)</li>
+              </ul>
+            </div>
+          </div>
+          <div class="formula-box">
+            Loan Eligibility (in Lakhs) = [ (Net Monthly Income &times; FOIR %) &minus; Existing Obligations ] &divide; EMI per Lakh (₹1,434)
+          </div>
+          <p class="panel-lead" style="margin-top:8px;"><strong>Worked Example (Ram — Salaried):</strong> Monthly salary ₹50,000, FOIR 60% (₹30,000), existing auto EMI ₹5,000 &rarr; Serviceable EMI = ₹25,000 &divide; 1,434 = <strong>₹17.43 Lakhs</strong> income eligibility. Since applied loan is ₹15 Lakhs (and property cap is ₹50 Lakhs), final sanctioned amount is <strong>₹15 Lakhs</strong>.</p>
+        </div>
+      </article>
+
+      <!-- 7. Light Documentation & PMAY CLSS -->
+      <article class="acc-item" data-cat="operations">
+        <button class="acc-trigger" type="button" aria-expanded="false">
+          <div class="acc-left">
+            <span class="acc-num">07</span>
+            <div class="acc-heading-group">
+              <span class="acc-tag">Special Enablement</span>
+              <span class="acc-title">Light Documentation Policy &amp; PMAY Credit Linked Subsidy (CLSS)</span>
+            </div>
+          </div>
+          <div class="acc-right">
+            <span class="status-dot">Viewed</span>
+            <span class="acc-chevron" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </span>
+          </div>
+        </button>
+        <div class="acc-panel">
+          <div class="grid-2">
+            <div class="info-card">
+              <h4>Light Documentation Program</h4>
+              <ul>
+                <li>Built for rural/semi-urban properties with non-standard municipal paperwork.</li>
+                <li>Waives building sanction plan, land diversion certificate, and historical chain-link documents.</li>
+                <li>Covers <strong>Gaothan, Abadi, and Gramtal</strong> properties with alternate legal risk checks.</li>
+              </ul>
+            </div>
+            <div class="info-card highlight">
+              <h4>PMAY CLSS Subsidy Slabs (NHB MOU)</h4>
+              <ul>
+                <li><strong>EWS / LIG (&le;₹6L income):</strong> 6.50% subsidy on up to ₹6L (max ₹2.67L; 30/60 sq.m.; women ownership mandatory).</li>
+                <li><strong>MIG-I (&gt;₹6L–₹12L):</strong> 4.00% subsidy on up to ₹9L (max ₹2.35L; 160 sq.m.).</li>
+                <li><strong>MIG-II (&gt;₹12L–₹18L):</strong> 3.00% subsidy on up to ₹12L (max ₹2.30L; 200 sq.m.).</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 8. Role of MRO -->
+      <article class="acc-item" data-cat="operations">
+        <button class="acc-trigger" type="button" aria-expanded="false">
+          <div class="acc-left">
+            <span class="acc-num">08</span>
+            <div class="acc-heading-group">
+              <span class="acc-tag">Field Execution</span>
+              <span class="acc-title">End-to-End Role of the Mortgage Relationship Officer (MRO)</span>
+            </div>
+          </div>
+          <div class="acc-right">
+            <span class="status-dot">Viewed</span>
+            <span class="acc-chevron" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </span>
+          </div>
+        </button>
+        <div class="acc-panel">
+          <div class="grid-3">
+            <div class="info-card">
+              <h4>1. Sourcing</h4>
+              <ul>
+                <li>Assess loan need, income pattern, obligations &amp; collateral.</li>
+                <li>Disclose ROI, processing fees, tenure, penal charges &amp; insurance.</li>
+                <li>Collect signed application + KYC/income docs and hand over torn <strong>MITC</strong> copy.</li>
+              </ul>
+            </div>
+            <div class="info-card">
+              <h4>2. Login</h4>
+              <ul>
+                <li>Compile physical file and complete <strong>OSV</strong> (Original Seen &amp; Verified) checks.</li>
+                <li>Perform Residence, Office/Business, and Telephone verifications.</li>
+                <li>Finalize ROI and Processing Fee (PF) with client before BO handover.</li>
+              </ul>
+            </div>
+            <div class="info-card highlight">
+              <h4>3. Sanction &amp; Disbursal</h4>
+              <ul>
+                <li>Communicate soft sanction confirmation to the borrower.</li>
+                <li>Coordinate Legal &amp; Technical vendor reports with Credit.</li>
+                <li>Execute Sanction Letter, Mortgage Deed &amp; Loan Agreement for disbursement.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </main>
+
+  <script>
+    const items = [...document.querySelectorAll('.acc-item')];
+    const toggleAllBtn = document.getElementById('toggleAllBtn');
+    const progressStat = document.getElementById('progressStat');
+    const filterBtns = [...document.querySelectorAll('.filter-btn')];
+
+    function updateStats() {
+      const visitedCount = items.filter(el => el.classList.contains('visited')).length;
+      progressStat.textContent = `${visitedCount} of ${items.length} Sections Explored`;
+
+      const visibleItems = items.filter(el => el.style.display !== 'none');
+      const allOpen = visibleItems.length > 0 && visibleItems.every(el => el.classList.contains('open'));
+      toggleAllBtn.textContent = allOpen ? 'Collapse All' : 'Expand All';
+    }
+
+    items.forEach(item => {
+      const trigger = item.querySelector('.acc-trigger');
+      trigger.addEventListener('click', () => {
+        const willOpen = !item.classList.contains('open');
+        item.classList.toggle('open', willOpen);
+        trigger.setAttribute('aria-expanded', String(willOpen));
+        if (willOpen) {
+          item.classList.add('visited');
+        }
+        updateStats();
+      });
+    });
+
+    toggleAllBtn.addEventListener('click', () => {
+      const visibleItems = items.filter(el => el.style.display !== 'none');
+      const shouldOpen = !visibleItems.every(el => el.classList.contains('open'));
+      visibleItems.forEach(item => {
+        item.classList.toggle('open', shouldOpen);
+        item.querySelector('.acc-trigger').setAttribute('aria-expanded', String(shouldOpen));
+        if (shouldOpen) {
+          item.classList.add('visited');
+        }
+      });
+      updateStats();
+    });
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const cat = btn.dataset.filter;
+        items.forEach(item => {
+          const match = cat === 'all' || item.dataset.cat === cat;
+          item.style.display = match ? '' : 'none';
+        });
+        updateStats();
+      });
+    });
+
+    updateStats();
+  </script>
+</body>
+</html>
