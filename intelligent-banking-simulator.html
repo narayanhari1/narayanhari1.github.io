@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Intelligent Banking — Data Intelligence & Branch Workflow Impact Simulator</title>
+<style>
+  :root {
+    --k-navy: #04194B;
+    --k-navy-soft: #0A276B;
+    --k-blue: #63ABE2;
+    --k-blue-dark: #2B7CB8;
+    --k-lime: #B4F57D;
+    --k-lime-dark: #69B82C;
+    --k-bg: #F3F6FA;
+    --k-card: #FFFFFF;
+    --k-line: #DCE3ED;
+    --k-ink: #0B192C;
+    --k-muted: #4E5E76;
+    --teal: #0F766E;
+    --teal-soft: #ECFDF5;
+    --radius: 16px;
+    --shadow: 0 10px 28px rgba(4, 25, 75, 0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--k-bg);
+    color: var(--k-ink);
+    line-height: 1.55;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Header */
+  .topbar {
+    background: var(--k-navy);
+    color: #fff;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    border-bottom: 2px solid var(--k-lime);
+    box-shadow: 0 4px 18px rgba(4, 25, 75, 0.25);
+  }
+  .top-inner {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 13px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-wordmark {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
+    color: #fff;
+  }
+  .brand-sub {
+    font-size: 0.8rem;
+    color: var(--k-blue);
+    font-weight: 600;
+    border-left: 1px solid rgba(255,255,255,0.22);
+    padding-left: 12px;
+  }
+  @media (max-width: 640px) { .brand-sub { display: none; } }
+
+  .product-pills {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .prod-btn {
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 6px 13px;
+    border-radius: 999px;
+    border: 1px solid rgba(99, 171, 226, 0.45);
+    background: rgba(99, 171, 226, 0.14);
+    color: #E2F1FC;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .prod-btn:hover { background: rgba(99, 171, 226, 0.28); }
+  .prod-btn.active {
+    background: var(--k-lime);
+    border-color: var(--k-lime);
+    color: var(--k-navy);
+  }
+
+  /* Main Container */
+  .wrap {
+    max-width: 1220px;
+    width: 100%;
+    margin: 24px auto;
+    padding: 0 20px 44px;
+    flex: 1;
+  }
+
+  .hero {
+    background: linear-gradient(125deg, #04194B 0%, #0A276B 65%, #164B8A 100%);
+    color: #fff;
+    border-radius: 18px;
+    padding: 26px 32px;
+    margin-bottom: 22px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    border: 32px solid rgba(180, 245, 125, 0.12);
+    right: -60px;
+    top: -80px;
+    pointer-events: none;
+  }
+  .hero h1 { font-size: clamp(1.45rem, 2.6vw, 1.95rem); font-weight: 800; margin-bottom: 6px; }
+  .hero p { color: #D7E6F7; font-size: 0.96rem; max-width: 780px; }
+
+  /* 2-Column Workspace */
+  .grid-main {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 22px;
+    align-items: start;
+  }
+  @media (max-width: 960px) { .grid-main { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--k-card);
+    border: 1px solid var(--k-line);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    box-shadow: var(--shadow);
+  }
+  .card + .card { margin-top: 18px; }
+
+  .card-title {
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: var(--k-navy);
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #EEF2F7;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  /* Controls */
+  .control-group { margin-bottom: 18px; }
+  .control-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--k-navy);
+    margin-bottom: 6px;
+  }
+  .val-badge {
+    background: rgba(99, 171, 226, 0.16);
+    color: var(--k-navy);
+    padding: 2px 9px;
+    border-radius: 6px;
+    font-weight: 800;
+    font-size: 0.82rem;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--k-navy);
+    cursor: pointer;
+  }
+
+  .stage-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+  .stage-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: var(--k-bg);
+    border: 1px solid var(--k-line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 0.85rem;
+  }
+  .stage-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: var(--k-navy);
+    color: var(--k-lime);
+    font-weight: 800;
+    font-size: 0.75rem;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* Key Performance Indicator Strip */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 640px) { .kpi-row { grid-template-columns: 1fr; } }
+
+  .kpi-box {
+    background: linear-gradient(145deg, #04194B, #0F3477);
+    color: #fff;
+    border-radius: 14px;
+    padding: 18px 20px;
+  }
+  .kpi-box span {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--k-blue);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 4px;
+  }
+  .kpi-box strong {
+    display: block;
+    font-size: 1.7rem;
+    font-weight: 800;
+    color: var(--k-lime);
+    line-height: 1.15;
+  }
+  .kpi-box small {
+    display: block;
+    font-size: 0.78rem;
+    color: #D7E6F7;
+    margin-top: 4px;
+  }
+
+  /* Interactive Graph Area */
+  .chart-toggle {
+    display: inline-flex;
+    background: var(--k-bg);
+    border: 1px solid var(--k-line);
+    border-radius: 8px;
+    padding: 3px;
+    gap: 4px;
+  }
+  .ct-btn {
+    font-family: inherit;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 0;
+    background: transparent;
+    color: var(--k-muted);
+    cursor: pointer;
+  }
+  .ct-btn.active {
+    background: var(--k-navy);
+    color: var(--k-lime);
+  }
+
+  .bar-chart {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 10px;
+  }
+  .bar-row { display: flex; flex-direction: column; gap: 6px; }
+  .bar-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--k-navy);
+  }
+  .bar-track {
+    width: 100%;
+    height: 16px;
+    background: #E2E8F0;
+    border-radius: 999px;
+    overflow: hidden;
+    position: relative;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .bar-fill.baseline { background: #94A3B8; }
+  .bar-fill.connected { background: linear-gradient(90deg, var(--k-blue), var(--k-lime-dark)); }
+
+  .svg-chart-wrap {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 8px;
+  }
+  .legend {
+    display: flex;
+    gap: 18px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--k-muted);
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+
+  .note-footer {
+    margin-top: 14px;
+    font-size: 0.82rem;
+    color: var(--k-muted);
+    background: var(--k-bg);
+    border-left: 3px solid var(--k-blue);
+    padding: 10px 14px;
+    border-radius: 0 8px 8px 0;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="top-inner">
+    <div class="brand">
+      <div class="brand-wordmark">
+        <!-- Neutral Geometric Banking Analytics Mark -->
+        <svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-label="Intelligent Banking Logo">
+          <rect width="34" height="34" rx="9" fill="#0A276B"/>
+          <path d="M9 22L14 16L18.5 19.5L25 11.5" stroke="#B4F57D" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="9" cy="22" r="2.1" fill="#63ABE2"/>
+          <circle cx="14" cy="16" r="2.1" fill="#63ABE2"/>
+          <circle cx="18.5" cy="19.5" r="2.1" fill="#63ABE2"/>
+          <circle cx="25" cy="11.5" r="2.3" fill="#FFFFFF"/>
+        </svg>
+        <span>Intelligent Banking Studio</span>
+      </div>
+      <span class="brand-sub">Product Impact &amp; Live Changing Graph Simulator</span>
+    </div>
+
+    <div class="product-pills" aria-label="Select Banking Product">
+      <button class="prod-btn active" type="button" data-prod="data">Data Intelligence</button>
+      <button class="prod-btn" type="button" data-prod="docs">Document Workflow</button>
+      <button class="prod-btn" type="button" data-prod="branch">Branch Automation</button>
+      <button class="prod-btn" type="button" data-prod="fraud">Fraud and Risk</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1 id="heroTitle">Data Intelligence Platform Simulator</h1>
+    <p id="heroDesc">Adjust branch scale, transaction volume, and deployment months below to visualize projected improvements in asset growth, manual labor savings, and conversion performance.</p>
+  </section>
+
+  <div class="grid-main">
+    <!-- Left Column: Interactive Sliders & Product Workflow -->
+    <div>
+      <section class="card">
+        <div class="card-title">
+          <span>1. Simulation Controls</span>
+          <span style="font-size:0.78rem; color:var(--k-blue-dark); font-weight:700;">Live Graph Inputs</span>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Connected Branches</span>
+            <span class="val-badge" id="branchVal">12 Branches</span>
+          </div>
+          <input type="range" id="branchSlider" min="3" max="50" value="12">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Monthly Loan &amp; Document Volume</span>
+            <span class="val-badge" id="volVal">1,200 / month</span>
+          </div>
+          <input type="range" id="volSlider" min="200" max="5000" step="100" value="1200">
+        </div>
+
+        <div class="control-group" style="margin-bottom:0;">
+          <div class="control-label">
+            <span>Projection Horizon</span>
+            <span class="val-badge" id="monthVal">12 Months</span>
+          </div>
+          <input type="range" id="monthSlider" min="6" max="24" step="3" value="12">
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-title">
+          <span>2. Product Workflow Sequence</span>
+        </div>
+        <div class="stage-list" id="workflowList"></div>
+      </section>
+    </div>
+
+    <!-- Right Column: KPIs + Live Changing Graph -->
+    <div>
+      <div class="kpi-row">
+        <div class="kpi-box">
+          <span id="kpi1Label">Projected Lift</span>
+          <strong id="kpi1Val">27%</strong>
+          <small id="kpi1Sub">Growth vs. baseline</small>
+        </div>
+        <div class="kpi-box">
+          <span id="kpi2Label">Manual Days Saved</span>
+          <strong id="kpi2Val">60 Days</strong>
+          <small id="kpi2Sub">Annualized estimate</small>
+        </div>
+        <div class="kpi-box">
+          <span id="kpi3Label">Adoption Readiness</span>
+          <strong id="kpi3Val">92%</strong>
+          <small id="kpi3Sub">Connected workflow score</small>
+        </div>
+      </div>
+
+      <section class="card">
+        <div class="card-title">
+          <span id="chartHeading">Live Performance Graph: Baseline vs. Connected Platform</span>
+          <div class="chart-toggle">
+            <button class="ct-btn active" type="button" id="btnTrend">Trend Graph</button>
+            <button class="ct-btn" type="button" id="btnCompare">Comparison Bars</button>
+          </div>
+        </div>
+
+        <!-- Dynamic SVG Line / Area Trend Graph -->
+        <div id="trendView" class="svg-chart-wrap">
+          <svg id="trendSvg" viewBox="0 0 680 260" width="100%" height="260" role="img" aria-label="Dynamic performance trend graph"></svg>
+        </div>
+
+        <!-- Dynamic Horizontal Comparison Bar Chart -->
+        <div id="compareView" class="bar-chart" style="display:none;"></div>
+
+        <div class="legend">
+          <span><i class="dot" style="background:#94A3B8;"></i> Manual / Disconnected Baseline</span>
+          <span><i class="dot" style="background:var(--k-blue-dark);"></i> Connected Banking Platform</span>
+          <span><i class="dot" style="background:var(--k-lime-dark);"></i> Projected Peak Outcome</span>
+        </div>
+
+        <div class="note-footer" id="formulaNote">
+          Estimates scale dynamically with your selected branch count, monthly volume, and projection horizon.
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script>
+  const PRODUCTS = {
+    data: {
+      title: 'Data Intelligence Platform Simulator',
+      desc: 'Unifies fragmented core banking records using a Collect, Curate, Analyze, and Activate sequence to surface lending and relationship growth insights.',
+      kpi1Label: 'Asset Growth Lift',
+      kpi2Label: 'Conversion Gain',
+      kpi3Label: 'Data Readiness',
+      baseMetric: 'Disconnected Reporting',
+      newMetric: 'Activated Intelligence',
+      unit: 'Index',
+      baseSlope: 0.45,
+      newSlope: 1.45,
+      workflow: [
+        'Collect records from core banking systems and digital channels',
+        'Curate and normalize account data with banking-specific models',
+        'Analyze borrower behavior to surface high-intent opportunities',
+        'Activate insights directly inside loan officer and teller workflows'
+      ]
+    },
+    docs: {
+      title: 'Document Workflow Automation Simulator',
+      desc: 'Replaces manual paper packets and disconnected approvals with automated generation, electronic signature, authentication, and digital archiving.',
+      kpi1Label: 'Turnaround Reduction',
+      kpi2Label: 'Manual Days Saved',
+      kpi3Label: 'Digital Completion',
+      baseMetric: 'Paper Handoff Flow',
+      newMetric: 'Automated Digital Flow',
+      unit: 'Packets',
+      baseSlope: 0.55,
+      newSlope: 1.65,
+      workflow: [
+        'Generate compliant loan and onboarding packets automatically',
+        'Route documents for remote electronic signature and authentication',
+        'Track approval status in real time across branch and back office',
+        'Archive executed records automatically inside the core repository'
+      ]
+    },
+    branch: {
+      title: 'Branch Automation & Teller Hardware Simulator',
+      desc: 'Connects core banking systems directly to branch cash and teller hardware to accelerate real-time transactions and eliminate duplicate entry.',
+      kpi1Label: 'Transaction Speed Lift',
+      kpi2Label: 'Hours Saved Monthly',
+      kpi3Label: 'Hardware Uptime',
+      baseMetric: 'Manual Teller Entry',
+      newMetric: 'Connected Hardware Flow',
+      unit: 'Tx/Hr',
+      baseSlope: 0.50,
+      newSlope: 1.55,
+      workflow: [
+        'Link branch hardware directly to the core banking platform',
+        'Automate cash drawer balancing and real-time teller postings',
+        'Reduce manual re-keying errors at the customer service line',
+        'Free branch staff to focus on advisory conversations'
+      ]
+    },
+    fraud: {
+      title: 'Layered Fraud and Risk Protection Simulator',
+      desc: 'Applies automated check fraud screening, anomaly monitoring, and structured escalation queues to reduce exposure across branch and digital channels.',
+      kpi1Label: 'Detection Coverage',
+      kpi2Label: 'Alerts Resolved Fast',
+      kpi3Label: 'Risk Posture Score',
+      baseMetric: 'Manual Spot Review',
+      newMetric: 'Layered Risk Defense',
+      unit: 'Score',
+      baseSlope: 0.60,
+      newSlope: 1.75,
+      workflow: [
+        'Screen incoming checks and payment requests automatically',
+        'Flag anomalous patterns using layered verification rules',
+        'Route high-risk exceptions to compliance specialists promptly',
+        'Log full audit trails for regulatory and executive reporting'
+      ]
+    }
+  };
+
+  let activeProd = 'data';
+  let chartMode = 'trend';
+
+  const els = {
+    heroTitle: document.getElementById('heroTitle'),
+    heroDesc: document.getElementById('heroDesc'),
+    branchSlider: document.getElementById('branchSlider'),
+    volSlider: document.getElementById('volSlider'),
+    monthSlider: document.getElementById('monthSlider'),
+    branchVal: document.getElementById('branchVal'),
+    volVal: document.getElementById('volVal'),
+    monthVal: document.getElementById('monthVal'),
+    workflowList: document.getElementById('workflowList'),
+    kpi1Label: document.getElementById('kpi1Label'),
+    kpi1Val: document.getElementById('kpi1Val'),
+    kpi2Label: document.getElementById('kpi2Label'),
+    kpi2Val: document.getElementById('kpi2Val'),
+    kpi3Label: document.getElementById('kpi3Label'),
+    kpi3Val: document.getElementById('kpi3Val'),
+    trendView: document.getElementById('trendView'),
+    compareView: document.getElementById('compareView'),
+    trendSvg: document.getElementById('trendSvg'),
+    btnTrend: document.getElementById('btnTrend'),
+    btnCompare: document.getElementById('btnCompare'),
+    chartHeading: document.getElementById('chartHeading')
+  };
+
+  function renderWorkflow(prod) {
+    els.workflowList.innerHTML = '';
+    prod.workflow.forEach((step, i) => {
+      const div = document.createElement('div');
+      div.className = 'stage-item';
+      div.innerHTML = `<span class="stage-num">${i + 1}</span><span>${step}</span>`;
+      els.workflowList.appendChild(div);
+    });
+  }
+
+  function renderTrendSvg(months, branchFactor, volFactor, prod) {
+    const W = 680, H = 260;
+    const padL = 52, padR = 24, padT = 20, padB = 40;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    const pts = Math.max(4, Math.round(months / 3));
+    const basePts = [];
+    const newPts = [];
+
+    for (let i = 0; i <= pts; i++) {
+      const m = (months / pts) * i;
+      const baseVal = 30 + (m * prod.baseSlope * (0.7 + branchFactor * 0.4));
+      const newVal = 30 + (m * prod.newSlope * (0.8 + branchFactor * 0.6) * (0.85 + volFactor * 0.35));
+      basePts.push({ m: Math.round(m), v: Math.round(baseVal) });
+      newPts.push({ m: Math.round(m), v: Math.round(newVal) });
+    }
+
+    const maxY = Math.max(...newPts.map(p => p.v), 100) * 1.12;
+    const xPos = (i) => padL + (i / pts) * plotW;
+    const yPos = (v) => padT + plotH - (v / maxY) * plotH;
+
+    const baseLine = basePts.map((p, i) => `${xPos(i)},${yPos(p.v)}`).join(' ');
+    const newLine = newPts.map((p, i) => `${xPos(i)},${yPos(p.v)}`).join(' ');
+    const newArea = `${padL},${padT + plotH} ${newLine} ${xPos(pts)},${padT + plotH}`;
+
+    let gridSvg = '';
+    for (let g = 0; g <= 4; g++) {
+      const gv = Math.round((maxY / 4) * g);
+      const gy = yPos(gv);
+      gridSvg += `<line x1="${padL}" y1="${gy}" x2="${W - padR}" y2="${gy}" stroke="#E2E8F0" stroke-dasharray="4 4"/>`;
+      gridSvg += `<text x="${padL - 8}" y="${gy + 4}" text-anchor="end" font-size="11" fill="#64748B" font-weight="600">${gv}</text>`;
+    }
+
+    let xLabels = '';
+    basePts.forEach((p, i) => {
+      xLabels += `<text x="${xPos(i)}" y="${H - 14}" text-anchor="middle" font-size="11" fill="#475569" font-weight="700">M${p.m}</text>`;
+    });
+
+    let dots = '';
+    newPts.forEach((p, i) => {
+      dots += `<circle cx="${xPos(i)}" cy="${yPos(p.v)}" r="4.5" fill="#04194B" stroke="#B4F57D" stroke-width="2"/>`;
+    });
+
+    els.trendSvg.innerHTML = `
+      <defs>
+        <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#63ABE2" stop-opacity="0.32"/>
+          <stop offset="100%" stop-color="#63ABE2" stop-opacity="0.02"/>
+        </linearGradient>
+      </defs>
+      ${gridSvg}
+      ${xLabels}
+      <polygon points="${newArea}" fill="url(#areaGrad)"/>
+      <polyline points="${baseLine}" fill="none" stroke="#94A3B8" stroke-width="2.5" stroke-dasharray="6 4"/>
+      <polyline points="${newLine}" fill="none" stroke="#04194B" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+      ${dots}
+    `;
+  }
+
+  function renderCompareBars(prod, branches, vol, months) {
+    const baseScore = Math.min(95, Math.round(32 + branches * 0.4));
+    const connScore = Math.min(100, Math.round(baseScore + 28 + (vol / 5000) * 18 + (months / 24) * 12));
+    const speedBase = 42;
+    const speedConn = Math.min(100, Math.round(speedBase + 35 + (branches / 50) * 15));
+
+    els.compareView.innerHTML = `
+      <div class="bar-row">
+        <div class="bar-meta"><span>${prod.baseMetric}</span><span>${baseScore}%</span></div>
+        <div class="bar-track"><div class="bar-fill baseline" style="width:${baseScore}%"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-meta"><span>${prod.newMetric}</span><span>${connScore}%</span></div>
+        <div class="bar-track"><div class="bar-fill connected" style="width:${connScore}%"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-meta"><span>Baseline Processing Speed</span><span>${speedBase}%</span></div>
+        <div class="bar-track"><div class="bar-fill baseline" style="width:${speedBase}%"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-meta"><span>Connected Processing Speed</span><span>${speedConn}%</span></div>
+        <div class="bar-track"><div class="bar-fill connected" style="width:${speedConn}%"></div></div>
+      </div>
+    `;
+  }
+
+  function updateAll() {
+    const prod = PRODUCTS[activeProd];
+    const branches = Number(els.branchSlider.value);
+    const vol = Number(els.volSlider.value);
+    const months = Number(els.monthSlider.value);
+
+    els.branchVal.textContent = `${branches} Branches`;
+    els.volVal.textContent = `${vol.toLocaleString()} / month`;
+    els.monthVal.textContent = `${months} Months`;
+
+    els.heroTitle.textContent = prod.title;
+    els.heroDesc.textContent = prod.desc;
+    els.kpi1Label.textContent = prod.kpi1Label;
+    els.kpi2Label.textContent = prod.kpi2Label;
+    els.kpi3Label.textContent = prod.kpi3Label;
+
+    const branchFactor = branches / 25;
+    const volFactor = vol / 2500;
+
+    if (activeProd === 'data') {
+      els.kpi1Val.textContent = `${Math.round(18 + branchFactor * 14 + (months / 24) * 12)}%`;
+      els.kpi2Val.textContent = `+${Math.round(40 + volFactor * 60)}%`;
+      els.kpi3Val.textContent = `${Math.min(98, Math.round(74 + branchFactor * 12 + (months / 24) * 10))}%`;
+    } else if (activeProd === 'docs') {
+      els.kpi1Val.textContent = `${Math.min(82, Math.round(42 + volFactor * 22))}%`;
+      els.kpi2Val.textContent = `${Math.round((branches * 3.5) + (vol / 100) * (months / 12))} Days`;
+      els.kpi3Val.textContent = `${Math.min(99, Math.round(78 + (months / 24) * 18))}%`;
+    } else if (activeProd === 'branch') {
+      els.kpi1Val.textContent = `${Math.round(28 + branchFactor * 20)}%`;
+      els.kpi2Val.textContent = `${Math.round(branches * 18 * (0.7 + volFactor * 0.4))} Hrs`;
+      els.kpi3Val.textContent = `${Math.min(99, Math.round(91 + (months / 24) * 7))}%`;
+    } else {
+      els.kpi1Val.textContent = `${Math.min(99, Math.round(80 + (months / 24) * 15))}%`;
+      els.kpi2Val.textContent = `${Math.round(vol * 0.14 * (months / 12))}`;
+      els.kpi3Val.textContent = `${Math.min(98, Math.round(82 + branchFactor * 10))}%`;
+    }
+
+    renderWorkflow(prod);
+    renderTrendSvg(months, branchFactor, volFactor, prod);
+    renderCompareBars(prod, branches, vol, months);
+
+    els.trendView.style.display = chartMode === 'trend' ? 'block' : 'none';
+    els.compareView.style.display = chartMode === 'compare' ? 'flex' : 'none';
+  }
+
+  document.querySelectorAll('.prod-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.prod-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeProd = btn.dataset.prod;
+      updateAll();
+    });
+  });
+
+  [els.branchSlider, els.volSlider, els.monthSlider].forEach(s => {
+    s.addEventListener('input', updateAll);
+  });
+
+  els.btnTrend.addEventListener('click', () => {
+    chartMode = 'trend';
+    els.btnTrend.classList.add('active');
+    els.btnCompare.classList.remove('active');
+    updateAll();
+  });
+
+  els.btnCompare.addEventListener('click', () => {
+    chartMode = 'compare';
+    els.btnCompare.classList.add('active');
+    els.btnTrend.classList.remove('active');
+    updateAll();
+  });
+
+  updateAll();
+</script>
+</body>
+</html>
